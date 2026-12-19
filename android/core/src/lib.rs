@@ -30,11 +30,17 @@ pub mod blocking;
 pub mod browser;
 #[cfg(feature = "desktop")]
 pub mod call_audio;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/call_audio.rs"]
+pub mod call_audio;
 pub mod call_diag;
 #[cfg(feature = "desktop")]
 pub mod call_tones;
 pub mod calls;
 #[cfg(feature = "desktop")]
+pub mod camera;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/camera.rs"]
 pub mod camera;
 #[cfg(all(target_os = "linux", feature = "desktop"))]
 pub mod clipboard;
@@ -101,6 +107,9 @@ pub mod ui;
 pub mod updates;
 pub mod util;
 #[cfg(feature = "desktop")]
+pub mod video;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/video.rs"]
 pub mod video;
 pub mod video_rate;
 pub mod voice;
