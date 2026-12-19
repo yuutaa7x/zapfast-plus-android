@@ -292,6 +292,33 @@ Tanyakan sebelum melakukan hal berikut:
 - menghapus file yang tidak jelas asalnya;
 - memasang data demo dengan isi yang bisa disalahartikan sebagai data asli.
 
+## 8.1 Workaround Build Windows
+
+OpenSSL vendored (`rusqlite`/`bundled-sqlcipher-vendored-openssl`) membutuhkan Perl yang lengkap. Perl bawaan Git Bash tidak punya modul seperti `Locale::Maketext::Simple`, `Params::Check`, `ExtUtils::MakeMaker`, dan `Pod::Usage`; build akan gagal di `openssl-src`/`openssl-sys`.
+
+- **Desktop check (`cargo check --locked`)**: pakai Strawberry Perl portable. Ekstrak `strawberry-perl-5.42.3.2-64bit-portable.zip` ke `%LOCALAPPDATA%\zf-tools\strawberry-p`, lalu jalankan dari `../zapfast-plus-core` dengan Perl di depan `PATH`:
+
+  ```sh
+  export PATH="$LOCALAPPDATA/zf-tools/strawberry-p/perl/bin:$LOCALAPPDATA/zf-tools/strawberry-p/c/bin:$PATH"
+  cargo +1.98.0-x86_64-pc-windows-msvc check --locked
+  ```
+
+  Upstream mem-pin Rust `1.98.0` lewat `rust-toolchain.toml`. Di mesin Windows ini toolchain `1.98.0-x86_64-pc-windows-gnu` tidak punya target Android; pakai `RUSTUP_TOOLCHAIN=1.98.0-x86_64-pc-windows-msvc` (sudah ditambah target `aarch64-linux-android` dan `x86_64-linux-android`).
+
+- **Cross-compile Android (`cargo ndk`)**: `openssl-src` untuk target silang Android menolak Perl native Windows (`This perl implementation doesn't produce Unix like paths`). Gunakan Perl Git Bash (`/usr/bin/perl`) dengan modul pure-Perl dari Strawberry Perl di `PERL5LIB` (minimal `Locale/Maketext`, `Params/Check.pm`, `ExtUtils`, `Pod`) dan `make.exe` hasil salinan `mingw32-make.exe` di depan `PATH`. Contoh dari `../zapfast-plus-core`:
+
+  ```sh
+  export ANDROID_HOME='C:\Android\Sdk'
+  export ANDROID_NDK_HOME='C:\Android\Sdk\ndk\27.2.12479018'
+  export RUSTUP_TOOLCHAIN=1.98.0-x86_64-pc-windows-msvc
+  export MSYS2_ENV_CONV_EXCL=PERL5LIB
+  export PERL5LIB=/tmp/zf-perl
+  export PATH="/tmp/zf-bin:$PATH"
+  cargo ndk -t arm64-v8a build --locked --no-default-features --features android --lib
+  ```
+
+  `PERL5LIB` harus memakai pemisah `:` dan bukan path berhuruf drive (`C:/...`), karena Perl Git Bash memecah nilai pada `:`. Build Android di Linux/CI tidak membutuhkan workaround ini.
+
 ## 9. Rujukan Cepat
 
 - Scope produk dan acceptance criteria: `android/docs/prd.md`
