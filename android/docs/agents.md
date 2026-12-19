@@ -1,6 +1,6 @@
 # Panduan Kerja AI Coding Agent: ZapFast Plus Android
 
-File ini adalah panduan khusus pekerjaan Android di `android/docs/agents.md`. `AGENTS.md` di root repo tetap berlaku penuh dan tidak boleh ditimpa atau dihapus. Di Windows filesystem tidak membedakan huruf besar/kecil, sehingga file lowercase `agents.md` tidak boleh dibuat di root. Semua pekerjaan Android mengikuti dokumen ini, `android/docs/prd.md`, `android/docs/roadmap.md`, dan `android-port.md` sumber.
+File ini adalah panduan khusus pekerjaan Android di `android/docs/agents.md`. Repo porting memakai layout overlay: source core upstream tidak di-commit, SHA upstream dipin di `android/upstream.lock`, checkout upstream lokal berada di `../zapfast-plus-core`, dan perubahan core Android disimpan di `android/core/` lalu diterapkan ke checkout upstream sebelum build atau test. Aturan upstream `../zapfast-plus-core/AGENTS.md` tetap berlaku untuk core dan tidak boleh ditimpa atau dihapus; jangan menyalin file itu ke repo porting. Di Windows filesystem tidak membedakan huruf besar/kecil, sehingga nama `android/docs/agents.md` tetap lowercase dan file `AGENTS.md` tidak boleh dibuat di root repo porting. Semua pekerjaan Android mengikuti dokumen ini, `android/docs/prd.md`, `android/docs/roadmap.md`, dan `android-port.md` sumber.
 
 ## 1. Konteks Proyek dan Arsitektur
 
@@ -12,18 +12,21 @@ android/app (Kotlin + Jetpack Compose + Android SDK/Media3/CameraX/SAF)
       v  UniFFI generated bindings + JNI
 android/rust (crate cdylib: libzapfast_android.so, API FFI/DTO)
       |
-      v  Rust API stabil, tanpa tipe desktop
-src/mobile/ (controller runtime mobile, DTO, pemetaan event, abstraksi platform)
+      v  path ke checkout upstream hasil overlay
+../zapfast-plus-core (di luar repo porting; checkout pada SHA android/upstream.lock)
+      ^
+      | diterapkan dari android/core/ (overlay path relatif root upstream)
       |
-      v  Command/Event/worker/archive existing
-src/ (core zapfast-plus: whatsapp-rust, gb.rs, backend, archive, calls, call_audio, video_rate, camera)
+      +-- src/mobile/ (controller runtime mobile, DTO, pemetaan event, abstraksi platform)
+      +-- src/ dkk (core zapfast-plus: whatsapp-rust, gb.rs, backend, archive, calls, call_audio, video_rate, camera)
 ```
 
 Prinsip:
 
 - Rust adalah sumber kebenaran untuk protokol, worker, archive, backup, fitur GB, panggilan, dan state.
 - Kotlin/Compose hanya UI, lifecycle Android, izin, notifikasi, audio/video platform, storage, dan routing ke bridge.
-- Android dan desktop berbagi core sebanyak mungkin. Jangan menyalin logika worker ke Kotlin.
+- Android dan desktop berbagi core upstream sebanyak mungkin. Jangan menyalin logika worker ke Kotlin.
+- Source core upstream tetap di checkout `../zapfast-plus-core` di luar repo porting; repo porting hanya berisi lapisan porting di `android/` (termasuk `android/core/`) dan CI di `.github/workflows/`.
 - Fitur desktop aktif secara default lewat fitur Cargo `desktop`. Build Android memakai `--no-default-features --features android`.
 - Target akhir adalah satu aplikasi lengkap sesuai `prd.md`, bukan versi demo.
 
@@ -32,10 +35,11 @@ Prinsip:
 ### 2.1 Batas Perubahan dan Dependensi
 
 - **Jangan sentuh file sensitif/data pengguna.** Jangan pernah membaca chat, isi pesan, kontak, atau data pribadi dari `archive.db`, log, atau backup, walaupun read-only. Hanya schema, nama kolom, dan jumlah baris yang boleh diperiksa untuk diagnosis. Untuk data pengguna, berikan query/perintah kepada pengguna dan minta hasilnya.
-- **Minimalkan perubahan file bersama.** Perubahan `Cargo.toml`, `src/lib.rs`, `src/paths.rs`, `src/settings.rs`, dan file core lain hanya sebesar yang diperlukan untuk gating `cfg` atau abstraksi platform.
-- **Kode baru ditempatkan di lokasi Android.** Kode baru sebisa mungkin di `src/mobile/`, `android/rust/`, dan `android/`. Jangan menaruh kode Android di `src/ui/`, `src/app.rs`, atau modul desktop.
-- **Jangan menambah dependensi tanpa kebutuhan jelas.** Jangan menambah crate atau library Android untuk fitur yang bisa diselesaikan dengan core, std, Android SDK, atau dependensi existing. Dependensi baru mengikuti aturan sumber dependensi di `AGENTS.md` root: hanya registry atau repo yang dikontrol maintainer (`github.com/crmne/`, `github.com/oxidezap/whatsapp-rust`, repo sendiri) dan perubahan dependensi butuh persetujuan maintainer.
-- **Jangan menyalin source dependensi ke repo.** Untuk perbaikan upstream, gunakan patch/fork yang disetujui sesuai aturan root dan ajukan perubahan ke upstream.
+- **Minimalkan perubahan file bersama.** Perubahan `Cargo.toml`, `src/lib.rs`, `src/paths.rs`, `src/settings.rs`, dan file core lain di checkout upstream hanya disimpan di overlay `android/core/` dengan path relatif yang sama, dan hanya sebesar yang diperlukan untuk gating `cfg` atau abstraksi platform.
+- **Jangan menyalin atau meng-commit source upstream.** Source core hanya hidup di checkout `../zapfast-plus-core` yang berada di luar repo porting. Files yang di-commit di repo porting hanya overlay `android/core/`, kode Android di `android/`, CI di `.github/workflows/`, dan dokumen.
+- **Kode baru ditempatkan di lokasi Android.** Kode baru sebisa mungkin di overlay `android/core/src/mobile/`, `android/rust/`, dan `android/app/`. Jangan menaruh kode Android di `src/ui/`, `src/app.rs`, atau modul desktop.
+- **Jangan menambah dependensi tanpa kebutuhan jelas.** Jangan menambah crate atau library Android untuk fitur yang bisa diselesaikan dengan core, std, Android SDK, atau dependensi existing. Dependensi baru mengikuti aturan sumber dependensi di `../zapfast-plus-core/AGENTS.md`: hanya registry atau repo yang dikontrol maintainer (`github.com/crmne/`, `github.com/oxidezap/whatsapp-rust`, repo sendiri) dan perubahan dependensi butuh persetujuan maintainer.
+- **Jangan menyalin source dependensi ke repo.** Untuk perbaikan upstream, gunakan patch/fork yang disetujui sesuai aturan `../zapfast-plus-core/AGENTS.md` dan ajukan perubahan ke upstream.
 - **Jangan menambah setting baru per preferensi.** Fitur hanya punya setting yang diminta plan (misalnya toggle GB, HD Video Call, noise suppression, Data Saver). Setting yang diminta harus tersedia dan tersimpan di mekanisme existing.
 
 ### 2.2 Larangan Teknis Keras
@@ -62,9 +66,14 @@ Prinsip:
 
 ### 3.1 Lokasi File Utama
 
+Path `Cargo.toml`, `src/...`, dan path root upstream lain di tabel ini adalah path di checkout upstream `../zapfast-plus-core`. Perubahan Android untuk path tersebut disimpan di path relatif yang sama di bawah `android/core/`, lalu diterapkan ke checkout upstream sebelum build/test.
+
 | Path | Peran |
 |---|---|
-| `Cargo.toml` | Fitur `desktop` (default) dan `android`; gating dependensi desktop seminimal mungkin |
+| `android/upstream.lock` | SHA commit upstream `zapfast-plus` yang dipakai lokal dan CI; source upstream tidak di-commit |
+| `android/core/` | Overlay core Rust; isi mencerminkan path relatif root upstream dan disalin ke `../zapfast-plus-core` sebelum build/test |
+| `../zapfast-plus-core/` | Checkout upstream lokal pada SHA lock, di luar repo porting; working copy, bukan source yang di-commit ke repo porting |
+| `Cargo.toml` | Fitur `desktop` (default) dan `android` lewat overlay `android/core/Cargo.toml`; gating dependensi desktop seminimal mungkin |
 | `src/lib.rs` | Deklarasi modul; bungkus modul desktop dengan `cfg(feature = "desktop")` atau `cfg(not(feature = "android"))` |
 | `src/mobile/` | Controller runtime mobile, DTO Rust, pemetaan event, abstraksi platform baru |
 | `src/gb.rs` | Logika fitur GB existing; jangan duplikasi di Kotlin |
@@ -86,7 +95,7 @@ Prinsip:
 
 ### 3.2 Abstraksi Platform
 
-Tempatkan antarmuka platform di `src/mobile/` atau modul platform khusus, lalu implementasi `cfg`:
+Tempatkan antarmuka platform di overlay `android/core/src/mobile/` (menjadi `src/mobile/` setelah diterapkan ke checkout upstream) atau modul platform khusus, lalu implementasi `cfg`:
 
 - `cfg(feature = "desktop")`: implementasi existing desktop (keyring, path desktop, audio desktop).
 - `cfg(feature = "android")`: implementasi Android lewat callback/JNI atau modul Kotlin.
@@ -135,20 +144,21 @@ Abstraksi minimal yang dibutuhkan:
 
 ## 4. Workflow Eksekusi
 
-1. Baca `AGENTS.md` root, `android/docs/prd.md`, `android/docs/roadmap.md`, dan bagian kode terkait sebelum mengubah apa pun.
+1. Baca aturan upstream `../zapfast-plus-core/AGENTS.md` (jika checkout tersedia), `android/docs/prd.md`, `android/docs/roadmap.md`, dan bagian kode terkait di checkout upstream sebelum mengubah apa pun.
 2. Tentukan fase roadmap dan task kecil yang dikerjakan. Jangan mengerjakan fitur di luar task.
 3. Periksa branch aktif dan status Git. Bekerja di `dev`; jangan commit ke `main`.
-4. Untuk fungsi/perilaku yang diubah, grep semua caller dan test, lalu buat perubahan terkecil yang lengkap termasuk caller, test, fixture, resource, dan manifest bila diperlukan.
-5. Tandai informasi API yang belum pasti sebagai `[PERLU VERIFIKASI REPO]` dan cek ke kode/upstream; jangan menebak signature.
-6. Jalankan unit test dan check relevan sedini mungkin. Jangan menunggu akhir fitur untuk mengetahui build rusak.
-7. Commit perubahan kecil secara terpisah dengan Conventional Commits. Tampilkan bukti branch/log. Tanyakan dulu sebelum push atau merge ke `main`.
-8. Hapus file sementara/QA setelah hasil dicatat. Jangan `cargo clean` untuk menghemat ruang; ikuti aturan disk `AGENTS.md` root.
+4. Pastikan checkout upstream berada di `../zapfast-plus-core` pada SHA `android/upstream.lock` dan overlay `android/core/` sudah diterapkan sebelum build atau test. Untuk perubahan core, edit overlay di `android/core/` lalu terapkan ulang ke checkout upstream; jangan biarkan perubahan hanya ada di checkout lokal.
+5. Untuk fungsi/perilaku yang diubah, grep semua caller dan test di checkout upstream setelah overlay, lalu buat perubahan terkecil yang lengkap termasuk caller, test, fixture, resource, dan manifest bila diperlukan.
+6. Tandai informasi API yang belum pasti sebagai `[PERLU VERIFIKASI REPO]` dan cek ke kode/upstream; jangan menebak signature.
+7. Jalankan unit test dan check relevan sedini mungkin. Jangan menunggu akhir fitur untuk mengetahui build rusak. Periksa juga bahwa checkout bersih pada SHA lock + overlay dapat direproduksi.
+8. Commit perubahan kecil secara terpisah dengan Conventional Commits. Tampilkan bukti branch/log. Tanyakan dulu sebelum push atau merge ke `main`.
+9. Hapus file sementara/QA setelah hasil dicatat. Jangan `cargo clean` untuk menghemat ruang; ikuti aturan disk `../zapfast-plus-core/AGENTS.md`.
 
 ## 5. Perintah Verifikasi Standar
 
 ### 5.1 Pemeriksaan Rust Desktop (Wajib)
 
-Jalankan dari root repo. Di PowerShell Windows, atur `RUSTDOCFLAGS` dengan sintaks PowerShell.
+Jalankan dari checkout upstream `../zapfast-plus-core` setelah overlay `android/core/` diterapkan. Di PowerShell Windows, atur `RUSTDOCFLAGS` dengan sintaks PowerShell.
 
 ```sh
 cargo fmt --all --check
@@ -165,17 +175,19 @@ Padanan PowerShell untuk baris terakhir:
 $env:RUSTDOCFLAGS='-D warnings'; cargo doc --locked --all-features --no-deps
 ```
 
-Semua harus lolos sebelum task Android ditandai selesai, karena perubahan gating dapat merusak desktop.
+Semua harus lolos sebelum task Android ditandai selesai, karena perubahan gating dapat merusak desktop. Setelah lolos, pastikan perubahan yang sama sudah ada di `android/core/` dan bisa direproduksi dari checkout bersih pada SHA `android/upstream.lock` + overlay.
 
 ### 5.2 Pemeriksaan Android
 
-Perintah aktual bergantung pada nama package, lokasi manifest, dan konfigurasi Gradle yang ditetapkan di Fase 1. Template yang harus diverifikasi lalu dicatat di README build:
+Prasyarat: checkout `../zapfast-plus-core` pada SHA `android/upstream.lock` dengan overlay `android/core/` sudah diterapkan, atau jalankan ulang prosedur overlay sebelum build. Perintah aktual bergantung pada nama package, lokasi manifest, dan konfigurasi Gradle yang ditetapkan di Fase 1. Template yang harus diverifikasi lalu dicatat di README build:
 
 ```sh
 cargo ndk -t arm64-v8a -t x86_64 -o android/app/src/main/jniLibs \
   --manifest-path android/rust/Cargo.toml \
   build --no-default-features --features android
 ```
+
+Perintah di atas dijalankan dari repo porting. `android/rust/Cargo.toml` merujuk checkout upstream hasil overlay (`../zapfast-plus-core` relatif repo porting); path dependency final `[PERLU VERIFIKASI REPO]`.
 
 - `[PERLU VERIFIKASI REPO]` untuk nama package, lokasi output `jniLibs`, dan apakah `--manifest-path`/feature harus diteruskan dengan cara berbeda.
 - Verifikasi juga build Android tanpa fitur desktop tidak menarik crate `eframe`, `egui`, `rfd`, `fastframe-update`, atau `ffmpeg`.
@@ -197,30 +209,31 @@ Di Windows gunakan `.\gradlew.bat assembleDebug` dari `android/`. Untuk release 
 - [ ] Tidak ada fallback plaintext, tidak ada re-encode diam-diam, tidak ada overwrite restore sebelum validasi.
 - [ ] Receipt baca hanya untuk akun/chat aktif yang dibuka.
 - [ ] Test baru sesuai perilaku yang berubah, termasuk edge case isolasi akun/password salah/file rusak/toggle panggilan.
-- [ ] Pemeriksaan Rust desktop Section 5.1 lolos.
+- [ ] Pemeriksaan Rust desktop Section 5.1 lolos dari checkout upstream setelah overlay diterapkan.
+- [ ] Clean checkout pada SHA `android/upstream.lock` + overlay `android/core/` lolos; repo porting tidak memuat source upstream di luar `android/`.
 - [ ] Build `cargo ndk` dan `./gradlew assembleDebug` lolos bila menyentuh area Android.
 - [ ] Uji perangkat nyata untuk fitur yang berubah dijalankan dan dicatat; jangan mengklaim lolos jika hanya dikompilasi.
-- [ ] Tidak ada secret, keystore, cache, target, screenshot pribadi, atau data chat di perubahan.
+- [ ] Tidak ada secret, keystore, cache, target, screenshot pribadi, data chat, atau source upstream yang ikut ter-commit.
 - [ ] Commit terpisah dibuat dan pesan commit sesuai perubahan.
 - [ ] `git status`, `git diff`, `git branch -a`, dan `git log -n <N> --oneline` sudah ditampilkan.
 
 ## 6. Aturan Sinkronisasi Upstream
 
-- `origin` harus menunjuk repo pribadi `https://github.com/yuutaa7x/zapfast-plus-android.git`.
-- Upstream `zapfast-plus` disimpan sebagai remote `upstream` di `https://github.com/lucasapolinarioo/zapfast-plus.git` (atau remote lain yang jelas), bukan `origin`. Jangan menimpa atau menghapus remote upstream.
-- Untuk mengambil update upstream: `git fetch upstream`, lalu integrasikan ke `dev` (rebase atau merge yang disetujui). Jangan pernah force-push. Selesaikan konflik dengan menjaga perilaku desktop upstream dan menempatkan adaptasi Android di `src/mobile/`, `android/rust/`, atau `android/`.
-- Jalankan ulang semua check desktop dan Android setelah sinkronisasi upstream.
-- Perubahan pada `Cargo.toml` dan `src/lib.rs` harus sesedikit mungkin agar konflik upstream kecil. Tambahkan kode baru di file terpisah dan referensikan dari wiring minimal.
-- Jika upstream mengubah `Command`/`Event`/DTO core, perbarui mapping `src/mobile/` dan test; jangan menyalin logika baru ke Kotlin.
-- Jika API `whatsapp-rust` yang dibutuhkan belum ada (misalnya bitrate 64 kbps atau batas fps), ikuti aturan dependensi `AGENTS.md` root: ajukan patch upstream atau gunakan fork yang disetujui maintainer. Jangan mengedit source crate di `~/.cargo` atau menyalinnya ke repo.
+- `origin` harus menunjuk repo pribadi `https://github.com/yuutaa7x/zapfast-plus-android.git`. Repo porting tidak menyimpan riwayat atau source core upstream.
+- SHA upstream `https://github.com/lucasapolinarioo/zapfast-plus.git` dicatat di `android/upstream.lock`; checkout upstream lokal berada di `../zapfast-plus-core` pada SHA itu. Remote `upstream` di repo porting opsional, hanya untuk fetch referensi, bukan tempat merge; CI selalu clone URL upstream lalu checkout SHA lock.
+- Untuk mengambil update upstream: tentukan SHA baru, ganti isi `android/upstream.lock`, checkout SHA baru di `../zapfast-plus-core`, terapkan ulang `android/core/`, jalankan semua check desktop dan Android, lalu sesuaikan overlay di `dev`. Jangan merge riwayat upstream ke repo porting; jangan pernah force-push.
+- Selesaikan penyesuaian dengan menjaga perilaku desktop upstream dan menempatkan adaptasi Android di overlay `android/core/src/mobile/`, `android/core/src/...`, `android/rust/`, atau `android/app/`. Source kebenaran perubahan core Android adalah file overlay di repo porting, bukan working copy `../zapfast-plus-core`.
+- Perubahan pada `Cargo.toml` dan `src/lib.rs` di overlay harus sesedikit mungkin agar drift upstream kecil. Tambahkan kode baru di file terpisah dan referensikan dari wiring minimal.
+- Jika upstream mengubah `Command`/`Event`/DTO core, perbarui mapping di overlay `android/core/src/mobile/` dan test; jangan menyalin logika baru ke Kotlin.
+- Jika API `whatsapp-rust` yang dibutuhkan belum ada (misalnya bitrate 64 kbps atau batas fps), ikuti aturan dependensi `../zapfast-plus-core/AGENTS.md`: ajukan patch upstream atau gunakan fork yang disetujui maintainer. Jangan mengedit source crate di `~/.cargo` atau menyalinnya ke repo.
 
 ## 7. Aturan Git, Branch, Commit, dan Remote
 
 ### 7.1 Remote
 
 - Repo pribadi pengguna: `origin` -> `https://github.com/yuutaa7x/zapfast-plus-android.git`.
-- Upstream source: `upstream` -> `https://github.com/lucasapolinarioo/zapfast-plus.git` (jika ada).
-- Selalu cek `git remote -v` sebelum memberi instruksi push. Jika `origin` masih ke upstream, rename upstream menjadi `upstream` lalu tambahkan `origin` pribadi.
+- Upstream source: `https://github.com/lucasapolinarioo/zapfast-plus.git`; SHA yang dipakai dibaca dari `android/upstream.lock`. Remote `upstream` di repo porting opsional untuk fetch referensi, read-only, dan bukan untuk merge/push source upstream.
+- Selalu cek `git remote -v` sebelum memberi instruksi push. Jika `origin` masih ke upstream, rename upstream menjadi `upstream` lalu tambahkan `origin` pribadi. Jangan pernah push atau merge ke remote upstream.
 - Jangan pernah menambahkan remote yang tidak diminta atau menimpa remote upstream.
 
 ### 7.2 Branch
@@ -230,7 +243,7 @@ Di Windows gunakan `.\gradlew.bat assembleDebug` dari `android/`. Untuk release 
 - `dev`: branch pengembangan aktif. Semua perubahan fitur, perbaikan, dokumentasi, dan eksperimen dikerjakan serta di-commit di `dev`.
 - Jika `main` atau `dev` belum ada, buat keduanya dari posisi repo yang tepat lalu aktifkan `dev` untuk bekerja.
 - Jangan membuat branch tambahan kecuali pengguna memintanya.
-- Jaga riwayat linear sesuai aturan root: hindari merge commit; integrasikan `dev` ke `main` dengan fast-forward/rebase yang disetujui bila memungkinkan.
+- Jaga riwayat linear: hindari merge commit; integrasikan `dev` ke `main` dengan fast-forward/rebase yang disetujui bila memungkinkan. Repo porting tidak pernah merge riwayat upstream; update upstream lewat SHA di `android/upstream.lock`.
 
 ### 7.3 Commit
 
@@ -275,5 +288,6 @@ Tanyakan sebelum melakukan hal berikut:
 
 - Scope produk dan acceptance criteria: `android/docs/prd.md`
 - Urutan fase, dependensi, gate, dan CI/CD: `android/docs/roadmap.md`
-- Aturan repo, arsitektur desktop, privasi, dependensi, rilis: `AGENTS.md` root
+- Aturan repo upstream, arsitektur desktop, privasi, dependensi, rilis: `../zapfast-plus-core/AGENTS.md` (checkout luar, tidak di-commit)
+- Lock SHA upstream dan overlay: `android/upstream.lock` dan `android/core/`
 - Rencana sumber lengkap: `C:\Users\Yuu\.opencode\plan\android-port.md` (dokumen perencanaan lokal)
