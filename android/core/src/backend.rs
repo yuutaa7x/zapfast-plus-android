@@ -851,30 +851,30 @@ pub enum Command {
     },
     /// Builds a bounded pasted-picture preview away from the UI thread.
     PreparePicturePreview {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         width: usize,
         height: usize,
         rgba: Arc<Vec<u8>>,
     },
     /// Internal: the bounded preview produced by a blocking worker.
     PicturePreviewReady {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         image: Option<crate::mobile::image::ColorImage>,
     },
     /// Reads a staged picture's size, so the cropper can open on it.
     InspectPicture {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         path: PathBuf,
     },
     /// Internal: the inspected picture's size, or why it could not be read.
     PictureInspected {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         result: Result<(u32, u32), String>,
     },
     /// Turns and crops a staged picture, writing the result beside the media
     /// cache so it can be sent in place of the original.
     ApplyPictureEdit {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         source: crate::model::PictureSource,
         width: u32,
         height: u32,
@@ -884,7 +884,7 @@ pub enum Command {
     },
     /// Internal: the edited picture, ready to replace the staged attachment.
     PictureEdited {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         result: Result<PathBuf, String>,
     },
     /// Creates an empty local sticker pack under the given name.
@@ -1239,20 +1239,26 @@ pub enum Command {
         result: Result<(ChatId, bool), String>,
     },
     /// Ask GitHub whether a newer release exists.
+    #[cfg(feature = "desktop")]
     CheckForUpdates,
+    #[cfg(feature = "desktop")]
     InspectUpdate,
+    #[cfg(feature = "desktop")]
     DownloadUpdate {
         release: crate::updates::Release,
         source: crate::updates::Source,
     },
+    #[cfg(feature = "desktop")]
     DownloadDistroUpdate {
         release: crate::updates::Release,
         plan: crate::updates::DistroPlan,
     },
+    #[cfg(feature = "desktop")]
     InstallUpdate {
         prepared: Box<crate::updates::Prepared>,
         arguments: Vec<String>,
     },
+    #[cfg(feature = "desktop")]
     InstallDistroUpdate {
         prepared: Box<crate::updates::DistroPrepared>,
         arguments: Vec<String>,
@@ -1656,18 +1662,18 @@ pub enum Event {
     },
     /// Bounded preview pixels; only the UI uploads the texture.
     PicturePreviewReady {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         image: Option<crate::mobile::image::ColorImage>,
     },
     /// A staged picture's size, so the cropper can open on it.
     PictureInspected {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         result: Result<(u32, u32), String>,
     },
     /// An edited picture, ready to replace the staged attachment, or why it
     /// could not be written.
     PictureEdited {
-        target: crate::app::AttachmentId,
+        target: crate::mobile::attachment::AttachmentId,
         result: Result<PathBuf, String>,
     },
     /// A shared sticker pack, ready to view, with its publisher; or why it
@@ -1852,18 +1858,25 @@ pub enum Event {
     /// A decoded image ready to be written to the clipboard on the interface thread.
     ClipboardImage(Result<crate::model::DecodedImage, String>),
     /// A newer release than this build exists.
+    #[cfg(feature = "desktop")]
     UpdateAvailable {
         version: String,
         url: String,
     },
+    #[cfg(feature = "desktop")]
     UpdateSupport(Result<crate::updates::Installation, String>),
+    #[cfg(feature = "desktop")]
     UpdateDistroPlan(Option<crate::updates::DistroPlan>),
+    #[cfg(feature = "desktop")]
     UpdateProgress {
         received: u64,
         total: u64,
     },
+    #[cfg(feature = "desktop")]
     UpdateDownloaded(Result<Box<crate::updates::Prepared>, String>),
+    #[cfg(feature = "desktop")]
     DistroUpdateDownloaded(Result<Box<crate::updates::DistroPrepared>, String>),
+    #[cfg(feature = "desktop")]
     UpdateInstalling(Result<(), String>),
     /// Inspected static/animated/video source ready in the sticker creator.
     StickerSourcePicked(Result<crate::model::StickerSourceInspection, String>),
@@ -2096,7 +2109,10 @@ pub enum Unsent {
 }
 
 /// Cross-thread window wake handle: repaints whichever window exists.
+#[cfg(feature = "desktop")]
 pub use fastframe_shell::Waker;
+#[cfg(not(feature = "desktop"))]
+pub use crate::mobile::waker::Waker;
 
 /// UI handle to the backend runtime.
 pub struct Backend {

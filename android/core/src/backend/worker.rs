@@ -74,7 +74,7 @@ use super::{
     Command, Event, GroupEdit, LinkStatus, MessageRemovalOutcome, Refusal, SendTurn, Unsent, Waker,
     read_sync::ReadSync,
 };
-use crate::app::PAGE;
+use crate::mobile::PAGE;
 use crate::archive::Archive;
 use crate::model::UploadGate;
 use crate::model::{
@@ -10204,6 +10204,7 @@ impl Worker {
                 });
                 self.emit(Event::InviteJoined { code, result });
             }
+            #[cfg(feature = "desktop")]
             Command::InspectUpdate => {
                 let events = self.events.clone();
                 let waker = self.waker.clone();
@@ -10223,6 +10224,7 @@ impl Worker {
                     waker.wake();
                 });
             }
+            #[cfg(feature = "desktop")]
             Command::DownloadUpdate { release, source } => {
                 let events = self.events.clone();
                 let waker = self.waker.clone();
@@ -10242,6 +10244,7 @@ impl Worker {
                     waker.wake();
                 });
             }
+            #[cfg(feature = "desktop")]
             Command::DownloadDistroUpdate { release, plan } => {
                 let events = self.events.clone();
                 let waker = self.waker.clone();
@@ -10260,6 +10263,7 @@ impl Worker {
                     waker.wake();
                 });
             }
+            #[cfg(feature = "desktop")]
             Command::InstallUpdate {
                 prepared,
                 arguments,
@@ -10274,6 +10278,7 @@ impl Worker {
                     waker.wake();
                 });
             }
+            #[cfg(feature = "desktop")]
             Command::InstallDistroUpdate {
                 prepared,
                 arguments,
@@ -10433,6 +10438,7 @@ impl Worker {
             Command::StickersSynced { complete, manual } => {
                 self.stickers_synced(complete, manual);
             }
+            #[cfg(feature = "desktop")]
             Command::CheckForUpdates => {
                 let events = self.events.clone();
                 let waker = self.waker.clone();
@@ -14325,7 +14331,7 @@ impl Worker {
                 || paths.len() != 1
                 || !paths
                     .first()
-                    .is_some_and(|path| crate::app::Pending::is_view_once_media_file(path)))
+                    .is_some_and(|path| crate::mobile::attachment::is_view_once_media_file(path)))
         {
             self.refuse(
                 chat,
