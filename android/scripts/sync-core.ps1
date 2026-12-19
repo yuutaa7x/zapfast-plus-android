@@ -6,8 +6,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-if (-not $OverlayDir) { $OverlayDir = Join-Path $repoRoot 'android\core' }
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot (Join-Path '..' '..'))).Path
+if (-not $OverlayDir) { $OverlayDir = Join-Path (Join-Path $repoRoot 'android') 'core' }
 if (-not $CoreDir) { $CoreDir = Join-Path (Split-Path $repoRoot -Parent) 'zapfast-plus-core' }
 
 $overlay = (Resolve-Path -LiteralPath $OverlayDir).Path
@@ -20,7 +20,7 @@ if (-not (Test-Path -LiteralPath $core -PathType Container)) {
 }
 
 if (-not $SkipLockCheck) {
-    $lockFile = Join-Path $repoRoot 'android\upstream.lock'
+    $lockFile = Join-Path (Join-Path $repoRoot 'android') 'upstream.lock'
     $expected = (Get-Content -LiteralPath $lockFile -Raw).Trim()
     if ($expected -notmatch '^[0-9a-fA-F]{40}$') {
         throw "android/upstream.lock must contain one full 40-character commit SHA"
