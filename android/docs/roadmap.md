@@ -6,7 +6,7 @@ Roadmap ini mengikuti urutan ketergantungan teknis 1 sampai 8 dari plan sumber. 
 
 Branch kerja: `dev`. Branch `main` hanya menerima integrasi yang sudah lolos gate. Setiap task di-commit terpisah di `dev` dengan Conventional Commits. Push dan integrasi ke `main` menunggu persetujuan pengguna.
 
-Layout repo adalah overlay. Repo porting hanya berisi `android/`, `.github/workflows` untuk CI, dan dokumen; source core `zapfast-plus` tidak di-commit. `android/upstream.lock` menyimpan SHA commit upstream. Checkout upstream lokal berada di `../zapfast-plus-core` di luar repo; sebelum build atau test core, `android/core/` disalin ke root checkout upstream (path di dalam `android/core/` relatif terhadap root upstream, misalnya `Cargo.toml`, `src/lib.rs`, `src/mobile/`). Workflow CI meng-clone `https://github.com/lucasapolinarioo/zapfast-plus.git`, checkout SHA dari `android/upstream.lock`, menerapkan overlay `android/core/`, lalu build Android. `[PERLU VERIFIKASI REPO]` untuk skrip penerap overlay yang akan dibuat di Fase 1.
+Layout repo adalah overlay. Repo porting hanya berisi `android/`, `.github/workflows` untuk CI, dan dokumen; source core `zapfast-plus` tidak di-commit. `android/upstream.lock` menyimpan SHA commit upstream. Checkout upstream lokal berada di `../zapfast-plus-core` di luar repo; sebelum build atau test core, `android/core/` disalin ke root checkout upstream (path di dalam `android/core/` relatif terhadap root upstream, misalnya `Cargo.toml`, `src/lib.rs`, `src/mobile/`) dengan `android/scripts/sync-core.ps1`. Workflow CI meng-clone `https://github.com/lucasapolinarioo/zapfast-plus.git`, checkout SHA dari `android/upstream.lock`, menerapkan overlay `android/core/`, lalu build Android.
 
 Legenda:
 
@@ -42,7 +42,7 @@ Membuktikan Rust core dapat di-cross-compile ke Android dan dapat membuka archiv
 ### Deliverable
 
 - Overlay core di `android/core/` dan lock SHA upstream di `android/upstream.lock`; checkout upstream berada di `../zapfast-plus-core` dan tidak di-commit.
-- Prosedur atau skrip yang menyalin `android/core/` ke root checkout upstream sebelum build/test.
+- Skrip `android/scripts/sync-core.ps1` yang menyalin `android/core/` ke root checkout upstream sebelum build/test dan memeriksa SHA `android/upstream.lock`.
 - Crate `android/rust` sebagai cdylib UniFFI/JNI yang menghasilkan `libzapfast_android.so`.
 - Overlay fitur `desktop` dan `android` di `android/core/Cargo.toml` dan gating modul di `android/core/src/lib.rs`.
 - Abstraksi kunci rahasia yang di Android memakai Keystore dan di desktop memakai keyring existing.
@@ -51,8 +51,8 @@ Membuktikan Rust core dapat di-cross-compile ke Android dan dapat membuka archiv
 
 ### Task Teknis
 
-- [ ] Catat SHA commit upstream `lucasapolinarioo/zapfast-plus` di `android/upstream.lock`; clone checkout upstream ke `../zapfast-plus-core` pada SHA itu. Jangan commit source upstream ke repo porting.
-- [ ] Siapkan prosedur/skrip overlay: salin isi `android/core/` ke root `../zapfast-plus-core` (path relatif sama dengan root upstream) sebelum build/test; checkout bersih pada SHA lock + overlay harus bisa direproduksi. `[PERLU VERIFIKASI REPO]` untuk nama skrip final.
+- [x] Catat SHA commit upstream `lucasapolinarioo/zapfast-plus` di `android/upstream.lock`; clone checkout upstream ke `../zapfast-plus-core` pada SHA itu. Jangan commit source upstream ke repo porting.
+- [x] Siapkan skrip overlay `android/scripts/sync-core.ps1`: salin isi `android/core/` ke root `../zapfast-plus-core` (path relatif sama dengan root upstream) sebelum build/test; verifikasi SHA lock; checkout bersih pada SHA lock + overlay harus bisa direproduksi.
 - [ ] Audit `Cargo.toml` di checkout upstream: daftar dependensi desktop yang harus masuk fitur `desktop` dan dependensi core yang tetap untuk `android`. Simpan perubahan minimal di `android/core/Cargo.toml`. `[PERLU VERIFIKASI REPO]` untuk daftar final crate optional.
 - [ ] Ubah `[features]` lewat overlay: `default = ["desktop"]`, tambahkan `desktop` dan `android`. Jaga fitur lain (`voip`, `demo`, dan lain-lain).
 - [ ] Audit `src/lib.rs` di checkout upstream; simpan gating di `android/core/src/lib.rs`: bungkus modul desktop dengan `cfg(feature = "desktop")` atau `cfg(not(feature = "android"))`; sisakan core yang dipakai Android. `[PERLU VERIFIKASI REPO]` untuk daftar modul persis.
