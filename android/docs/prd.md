@@ -6,17 +6,20 @@
 |---|---|
 | Produk | ZapFast Plus Android Native |
 | Platform | Android native, Kotlin + Jetpack Compose |
-| Core | Rust `zapfast-plus` lewat UniFFI/JNI |
+| Core | Rust `zapfast-plus` dari checkout upstream lewat UniFFI/JNI |
 | Status | Draft rencana, belum implementasi |
 | Sumber kebutuhan | `C:\Users\Yuu\.opencode\plan\android-port.md` |
 | Repo | `https://github.com/yuutaa7x/zapfast-plus-android.git` |
+| Layout repo | Overlay porting: hanya `android/` dan dokumen; source core upstream tidak di-commit |
+| Lock upstream | `android/upstream.lock` berisi SHA commit upstream |
+| Checkout lokal | `../zapfast-plus-core` di luar repo porting |
 | Branch kerja | `dev`; `main` untuk build stabil |
 | Pengguna | Pemilik repo sendiri, pemakaian pribadi |
 | Distribusi | APK sideload pribadi, bukan Play Store/F-Droid |
 
 ## 2. Ringkasan Produk
 
-ZapFast Plus Android Native adalah client WhatsApp pribadi untuk Android yang memakai core Rust `zapfast-plus` sebagai sumber kebenaran protokol, worker, archive, setting, backup, dan state machine panggilan. UI ditulis native dengan Kotlin dan Jetpack Compose. Aplikasi tetap mengikuti update kode `zapfast-plus` dari repo ini, tetapi tidak membawa shell desktop, tray, updater desktop, atau mesin `ffmpeg` eksternal.
+ZapFast Plus Android Native adalah client WhatsApp pribadi untuk Android yang memakai core Rust `zapfast-plus` sebagai sumber kebenaran protokol, worker, archive, setting, backup, dan state machine panggilan. UI ditulis native dengan Kotlin dan Jetpack Compose. Aplikasi tetap mengikuti update kode `zapfast-plus`: commit upstream dipin di `android/upstream.lock`, checkout upstream diambil di luar repo porting, lalu overlay `android/core/` diterapkan saat build. Aplikasi tidak membawa shell desktop, tray, updater desktop, atau mesin `ffmpeg` eksternal.
 
 Fitur utama yang diminta:
 
@@ -36,7 +39,7 @@ Fitur utama yang diminta:
 
 1. Menyediakan aplikasi Android native yang bisa dipakai harian untuk akun pribadi WhatsApp.
 2. Memakai ulang semaksimal mungkin core Rust `zapfast-plus`, termasuk fitur GB dan engine panggilan `whatsapp-rust`, tanpa menulis ulang protokol.
-3. Menjaga perubahan file bersama tetap kecil agar update upstream `zapfast-plus` mudah di-merge atau di-rebase.
+3. Menjaga perubahan file bersama tetap kecil di overlay `android/core/` agar update upstream `zapfast-plus` cukup mengganti SHA di `android/upstream.lock`, checkout ulang, dan menyesuaikan overlay.
 4. Memberi pengalaman UI yang konsisten dengan WhatsApp dan ZapFast desktop asli.
 5. Menyediakan APK arm64 yang bisa di-build otomatis dari `main` lewat GitHub Actions pribadi.
 
@@ -52,8 +55,9 @@ Fitur utama yang diminta:
 
 - Aplikasi Kotlin + Jetpack Compose di `android/app`.
 - Crate Rust cdylib UniFFI/JNI di `android/rust`.
-- Lapisan mobile Rust di `src/mobile/` untuk state, DTO, dan adaptasi core.
-- Build Android tanpa dependensi desktop lewat fitur `desktop` dan `android` di `Cargo.toml`.
+- Overlay core Rust di `android/core/`, yang mencerminkan path relatif root upstream (termasuk `src/mobile/` saat diterapkan) untuk state, DTO, dan adaptasi core.
+- Lock upstream di `android/upstream.lock`; checkout upstream berada di `../zapfast-plus-core`, di luar repo porting, dan source upstream tidak di-commit.
+- Build Android tanpa dependensi desktop lewat overlay fitur `desktop` dan `android` pada `Cargo.toml` upstream.
 - Multi-akun, chat pribadi/grup/channel, media, voice note, status.
 - Lima fitur GB yang disebut di ringkasan.
 - Panggilan suara dan video 1:1 dan grup, termasuk call link.
@@ -171,9 +175,9 @@ Setiap requirement memakai format `FR-XX`. Kriteria ukur ada di Section 9.
 
 ### 5.8 Build, Update, dan Operasional
 
-- **FR-46 Mobile bridge**: Crate `android/rust` membungkus core lewat UniFFI/JNI dan menghasilkan `libzapfast_android.so`. Aplikasi Kotlin/Compose memanggil bridge.
-- **FR-47 Build terpisah dari desktop**: Dependensi desktop di root `Cargo.toml` opsional di balik fitur `desktop` dengan default tetap aktif untuk desktop. Build Android memakai `--no-default-features --features android`. Modul desktop (`ui`, `app`, `account`, tray, update, titlebar) tidak dikompilasi di Android.
-- **FR-48 APK dari repo**: Update kode dari `zapfast-plus` langsung terpakai saat build Android berikutnya. Workflow GitHub Actions membangun APK arm64 setiap push ke `main` atau manual, menandatangani dengan keystore rahasia repo, dan mengunggah APK sebagai artifact/release pribadi.
+- **FR-46 Mobile bridge**: Bridge mobile terdiri dari crate `android/rust` (cdylib UniFFI/JNI `libzapfast_android.so`) dan overlay core `android/core/` (termasuk `src/mobile/`). Overlay diterapkan ke checkout upstream sebelum build, lalu aplikasi Kotlin/Compose memanggil bridge.
+- **FR-47 Build terpisah dari desktop**: Overlay `android/core/Cargo.toml` menjadikan dependensi desktop upstream opsional di balik fitur `desktop` dengan default tetap aktif untuk desktop. Build Android memakai `--no-default-features --features android`. Modul desktop (`ui`, `app`, `account`, tray, update, titlebar) tidak dikompilasi di Android.
+- **FR-48 APK dari repo porting**: Workflow GitHub Actions meng-clone upstream sesuai SHA di `android/upstream.lock`, checkout commit tersebut, menyalin overlay `android/core/` ke root checkout upstream, lalu build APK arm64. Update kode `zapfast-plus` terpakai setelah SHA lock diganti dan overlay disesuaikan; source upstream tidak pernah di-commit ke repo porting. Workflow membangun APK setiap push ke `main` atau manual, menandatangani dengan keystore rahasia repo, dan mengunggah APK sebagai artifact/release pribadi.
 - **FR-49 Tanpa updater desktop**: Android tidak memakai `fastframe-update`. Update APK diunduh dari release pribadi atau build lokal.
 
 ## 6. Non-Functional Requirements
@@ -205,14 +209,14 @@ Setiap requirement memakai format `FR-XX`. Kriteria ukur ada di Section 9.
 
 - **NFR-15** Target ABI: `aarch64-linux-android` untuk perangkat dan `x86_64-linux-android` untuk emulator.
 - **NFR-16** Desktop tetap dapat di-build dan lolos seluruh pemeriksaan Rust setelah perubahan gating.
-- **NFR-17** Perubahan file bersama dibatasi pada `Cargo.toml`, `src/lib.rs`, beberapa `cfg`, dan abstraksi layanan platform. Kode baru sebisa mungkin di `src/mobile/`, `android/rust/`, dan `android/`.
+- **NFR-17** Perubahan file bersama hanya disimpan di overlay `android/core/`, dibatasi pada `Cargo.toml`, `src/lib.rs`, beberapa `cfg`, dan abstraksi layanan platform. Kode baru sebisa mungkin di overlay `android/core/src/mobile/`, `android/rust/`, dan `android/app/`; source core upstream tidak di-commit ke repo porting.
 - **NFR-18** Format dan perilaku `.zfbackup` harus kompatibel dengan logic `src/archive/backup.rs` yang already ada.
 - **NFR-19** Lokalisasi minimal Indonesia dan Inggris untuk seluruh string baru.
 
 ### 6.5 Pemeliharaan dan Sinkronisasi Upstream
 
-- **NFR-20** Update upstream `zapfast-plus` harus bisa di-merge atau di-rebase tanpa konflik besar. Perubahan Android diusahakan berada di file terpisah.
-- **NFR-21** Repo memakai remote `origin` pribadi dan `upstream` ke `zapfast-plus`. Branch `main` stabil dan `dev` untuk pengembangan aktif.
+- **NFR-20** Update upstream `zapfast-plus` cukup mengganti SHA di `android/upstream.lock`, checkout ulang ke `../zapfast-plus-core`, menerapkan `android/core/`, dan menyesuaikan overlay tanpa konflik besar. Perubahan Android diusahakan berada di file overlay terpisah.
+- **NFR-21** Repo porting memakai remote `origin` pribadi; upstream diambil sesuai `android/upstream.lock` dari `lucasapolinarioo/zapfast-plus` (remote `upstream` opsional, read-only). Branch `main` stabil dan `dev` untuk pengembangan aktif.
 - **NFR-22** Setiap perubahan di-commit terpisah dengan Conventional Commits. Push ke remote hanya setelah persetujuan pengguna.
 
 ## 7. Risks, Constraints, dan Assumptions
@@ -231,21 +235,24 @@ Setiap requirement memakai format `FR-XX`. Kriteria ukur ada di Section 9.
 | R-10 | Update upstream menyentuh `Cargo.toml`, `lib.rs`, worker | Konflik merge | Batasi perubahan file bersama, dokumentasikan insiden konflik |
 | R-11 | `ffmpeg` tidak tersedia di Android | Video status HD dan split video harus diubah | Media3 Transformer/MediaCodec hanya saat disetujui |
 | R-12 | Keystore terkunci saat boot | Archive tidak bisa dibuka | Gagal aman, minta unlock perangkat, tidak fallback plaintext |
+| R-13 | Overlay `android/core/` bisa drift dari upstream setelah SHA lock diganti | Build CI/lokal gagal | Pin SHA di `android/upstream.lock`, CI checkout SHA tepat lalu terapkan overlay, jalankan check setelah update lock |
 
 ### Assumptions
 
 - Aplikasi dipakai oleh satu pemilik dengan perangkat Android yang mendukung Android Keystore, SAF, Media3, CameraX, dan foreground service.
 - APK yang diuji adalah build arm64 dengan NDK dan target Rust yang dikunci.
-- `whatsapp-rust` pada commit yang dipin di `Cargo.toml` continue dipakai sampai patch bitrate/fps disetujui upstream.
+- Layout repo adalah overlay: repo porting hanya berisi `android/` dan dokumen; checkout upstream berada di `../zapfast-plus-core` di luar repo. `android/upstream.lock` menyimpan SHA commit upstream, dan `android/core/` berisi file yang menimpa path relatif yang sama di root checkout upstream sebelum build. Source upstream tidak di-commit ke repo porting.
+- `whatsapp-rust` pada commit yang dipin di `Cargo.toml` upstream (atau overlay core bila diubah untuk Android) continue dipakai sampai patch bitrate/fps disetujui upstream.
 - Detail API `whatsapp-rust` yang belum terbaca di repo lokal ditandai `[PERLU VERIFIKASI REPO]` dan wajib diverifikasi sebelum patch.
 - Versi minimum Android belum ditetapkan di sumber; ditentukan saat spike Fase 1 berdasarkan dukungan NDK, CameraX, Media3, dan Keystore. `[PERLU VERIFIKASI REPO]`
 
 ## 8. Asumsi Desain Teknis Tinggi
 
-- `zapfast` Rust tetap sumber kebenaran untuk protokol `whatsapp-rust`, `Command`, `Event`, worker, archive, `gb.rs`, backup, dan `calls.rs`.
-- `android/rust` adalah cdylib UniFFI/JNI baru. DTO UniFFI stabil, tanpa `egui::*` dan tanpa `fastframe_shell::Waker`.
+- `zapfast` Rust tetap sumber kebenaran untuk protokol `whatsapp-rust`, `Command`, `Event`, worker, archive, `gb.rs`, backup, dan `calls.rs`; source tersebut diambil dari checkout upstream sesuai `android/upstream.lock`, bukan di-commit di repo porting.
+- Overlay `android/core/` diterapkan ke root checkout upstream sebelum build. File di `android/core/` memakai path relatif yang sama dengan root upstream, termasuk `Cargo.toml`, `Cargo.lock` bila perlu, `src/lib.rs`, dan `src/mobile/`. `[PERLU VERIFIKASI REPO]` untuk isi awal dan mekanisme skrip overlay.
+- `android/rust` adalah crate cdylib UniFFI/JNI baru yang merujuk core hasil overlay. DTO UniFFI stabil, tanpa `egui::*` dan tanpa `fastframe_shell::Waker`.
 - `android/app` adalah aplikasi Kotlin/Compose yang memanggil bridge.
-- `Cargo.toml` memiliki fitur `desktop` default dan fitur `android`; build Android memakai `--no-default-features --features android`.
+- `Cargo.toml` upstream yang diterapkan lewat overlay memiliki fitur `desktop` default dan fitur `android`; build Android memakai `--no-default-features --features android`.
 - Satu foreground service Android menjalankan runtime tokio untuk semua akun. Event akun tidak aktif diproses untuk state/notifikasi akun itu saja.
 - Android memakai Keystore, AAudio/Oboe, CameraX/Camera2, Media3, MediaStore/SAF, dan `CallStyle` notification.
 - Desktop tetap menjadi default dan tidak boleh rusak.
@@ -313,7 +320,8 @@ Setiap area memiliki kriteria terukur. Semua item harus lolos di perangkat nyata
 
 ### 9.7 Build dan Verifikasi
 
-- [ ] `cargo fmt --all --check` lolos.
+- [ ] `android/upstream.lock` berisi SHA upstream; build lokal dan CI checkout SHA itu ke luar source repo porting, menerapkan overlay `android/core/`, lalu build Rust dan aplikasi Android.
+- [ ] `cargo fmt --all --check` lolos pada checkout upstream setelah overlay diterapkan.
 - [ ] `cargo clippy --locked --all-targets -- -D warnings` lolos.
 - [ ] `cargo clippy --locked --all-targets --all-features -- -D warnings` lolos.
 - [ ] `cargo test --locked --all-targets` lolos.
