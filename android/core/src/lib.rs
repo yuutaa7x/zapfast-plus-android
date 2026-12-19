@@ -6,6 +6,9 @@ pub mod a11y;
 pub mod account;
 #[cfg(feature = "desktop")]
 pub mod animation;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/animation.rs"]
+pub mod animation;
 #[cfg(feature = "desktop")]
 pub mod announcer;
 #[cfg(feature = "desktop")]
@@ -17,6 +20,9 @@ pub mod appearance;
 pub mod archive;
 #[cfg(feature = "desktop")]
 pub mod audio;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/audio.rs"]
+pub mod audio;
 #[cfg(feature = "desktop")]
 pub mod autostart;
 #[cfg(feature = "desktop")]
@@ -27,6 +33,9 @@ pub mod bidi;
 pub mod block_detect;
 pub mod blocking;
 #[cfg(feature = "desktop")]
+pub mod browser;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/browser.rs"]
 pub mod browser;
 #[cfg(feature = "desktop")]
 pub mod call_audio;
@@ -49,6 +58,9 @@ pub mod demo;
 pub mod diagnostics;
 #[cfg(feature = "desktop")]
 pub mod emoji;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/emoji.rs"]
+pub mod emoji;
 #[cfg(feature = "desktop")]
 pub mod ffmpeg;
 pub mod gb;
@@ -67,6 +79,9 @@ pub mod lottie;
 pub mod macos;
 #[cfg(feature = "desktop")]
 pub mod markup;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/markup.rs"]
+pub mod markup;
 #[cfg(feature = "desktop")]
 pub mod media_pause;
 pub mod mentions;
@@ -76,11 +91,13 @@ pub mod model;
 pub mod motion;
 #[cfg(feature = "desktop")]
 pub mod nav;
-#[cfg(feature = "desktop")]
 pub mod new_group;
 #[cfg(feature = "desktop")]
 pub mod notify;
 #[cfg(feature = "desktop")]
+pub mod opener;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/opener.rs"]
 pub mod opener;
 pub mod paths;
 pub mod privacy;
@@ -114,4 +131,7 @@ pub mod video;
 pub mod video_rate;
 pub mod voice;
 #[cfg(feature = "desktop")]
+pub mod wallpaper;
+#[cfg(not(feature = "desktop"))]
+#[path = "mobile/wallpaper.rs"]
 pub mod wallpaper;
