@@ -64,6 +64,7 @@ pub mod markup;
 #[cfg(feature = "desktop")]
 pub mod media_pause;
 pub mod mentions;
+pub mod mobile;
 pub mod model;
 #[cfg(feature = "desktop")]
 pub mod motion;
