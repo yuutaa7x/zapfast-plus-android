@@ -6,6 +6,8 @@ Roadmap ini mengikuti urutan ketergantungan teknis 1 sampai 8 dari plan sumber. 
 
 Branch kerja: `dev`. Branch `main` hanya menerima integrasi yang sudah lolos gate. Setiap task di-commit terpisah di `dev` dengan Conventional Commits. Push dan integrasi ke `main` menunggu persetujuan pengguna.
 
+Layout repo adalah overlay. Repo porting hanya berisi `android/`, `.github/workflows` untuk CI, dan dokumen; source core `zapfast-plus` tidak di-commit. `android/upstream.lock` menyimpan SHA commit upstream. Checkout upstream lokal berada di `../zapfast-plus-core` di luar repo; sebelum build atau test core, `android/core/` disalin ke root checkout upstream (path di dalam `android/core/` relatif terhadap root upstream, misalnya `Cargo.toml`, `src/lib.rs`, `src/mobile/`). Workflow CI meng-clone `https://github.com/lucasapolinarioo/zapfast-plus.git`, checkout SHA dari `android/upstream.lock`, menerapkan overlay `android/core/`, lalu build Android. `[PERLU VERIFIKASI REPO]` untuk skrip penerap overlay yang akan dibuat di Fase 1.
+
 Legenda:
 
 - `[PERLU VERIFIKASI REPO]`: signature, file, atau perilaku yang belum bisa dipastikan dari kode lokal dan harus dicek sebelum edit.
@@ -39,18 +41,22 @@ Membuktikan Rust core dapat di-cross-compile ke Android dan dapat membuka archiv
 
 ### Deliverable
 
+- Overlay core di `android/core/` dan lock SHA upstream di `android/upstream.lock`; checkout upstream berada di `../zapfast-plus-core` dan tidak di-commit.
+- Prosedur atau skrip yang menyalin `android/core/` ke root checkout upstream sebelum build/test.
 - Crate `android/rust` sebagai cdylib UniFFI/JNI yang menghasilkan `libzapfast_android.so`.
-- Fitur `desktop` dan `android` di `Cargo.toml`.
+- Overlay fitur `desktop` dan `android` di `android/core/Cargo.toml` dan gating modul di `android/core/src/lib.rs`.
 - Abstraksi kunci rahasia yang di Android memakai Keystore dan di desktop memakai keyring existing.
 - Aplikasi Android minimal yang bisa memuat `.so` dan menjalankan fungsi uji.
 - Laporan toolchain: NDK, target Rust, OpenSSL/SQLCipher, cmake, dan library native.
 
 ### Task Teknis
 
-- [ ] Audit `Cargo.toml`: daftar dependensi desktop yang harus masuk fitur `desktop` dan dependensi core yang tetap untuk `android`. `[PERLU VERIFIKASI REPO]` untuk daftar final crate optional.
-- [ ] Ubah `[features]`: `default = ["desktop"]`, tambahkan `desktop` dan `android`. Jaga fitur lain (`voip`, `demo`, dan lain-lain).
-- [ ] Audit `src/lib.rs`: bungkus modul desktop dengan `cfg(feature = "desktop")` atau `cfg(not(feature = "android"))`; sisakan core yang dipakai Android. `[PERLU VERIFIKASI REPO]` untuk daftar modul persis.
-- [ ] Buat `android/rust/Cargo.toml` dengan `crate-type = ["cdylib", "lib"]`, dependensi `uniffi`, dan path ke crate core.
+- [ ] Catat SHA commit upstream `lucasapolinarioo/zapfast-plus` di `android/upstream.lock`; clone checkout upstream ke `../zapfast-plus-core` pada SHA itu. Jangan commit source upstream ke repo porting.
+- [ ] Siapkan prosedur/skrip overlay: salin isi `android/core/` ke root `../zapfast-plus-core` (path relatif sama dengan root upstream) sebelum build/test; checkout bersih pada SHA lock + overlay harus bisa direproduksi. `[PERLU VERIFIKASI REPO]` untuk nama skrip final.
+- [ ] Audit `Cargo.toml` di checkout upstream: daftar dependensi desktop yang harus masuk fitur `desktop` dan dependensi core yang tetap untuk `android`. Simpan perubahan minimal di `android/core/Cargo.toml`. `[PERLU VERIFIKASI REPO]` untuk daftar final crate optional.
+- [ ] Ubah `[features]` lewat overlay: `default = ["desktop"]`, tambahkan `desktop` dan `android`. Jaga fitur lain (`voip`, `demo`, dan lain-lain).
+- [ ] Audit `src/lib.rs` di checkout upstream; simpan gating di `android/core/src/lib.rs`: bungkus modul desktop dengan `cfg(feature = "desktop")` atau `cfg(not(feature = "android"))`; sisakan core yang dipakai Android. `[PERLU VERIFIKASI REPO]` untuk daftar modul persis.
+- [ ] Buat `android/rust/Cargo.toml` dengan `crate-type = ["cdylib", "lib"]`, dependensi `uniffi`, dan path ke checkout core hasil overlay (`../zapfast-plus-core` relatif repo porting). `[PERLU VERIFIKASI REPO]` untuk path dependency final.
 - [ ] Buat `android/rust/src/lib.rs` dengan fungsi health check, buka/tutup archive uji, dan error DTO. Signature aktual `[PERLU VERIFIKASI REPO]`.
 - [ ] Tambahkan target Rust `aarch64-linux-android` dan `x86_64-linux-android` serta konfigurasi linker NDK.
 - [ ] Selesaikan kompilasi native untuk `rusqlite` dengan SQLCipher, OpenSSL/ring, `opus`, `openh264`, `sonora`, dan dependensi `whatsapp-rust` yang aktif. `[PERLU VERIFIKASI REPO]` untuk cara build yang berhasil.
@@ -58,14 +64,18 @@ Membuktikan Rust core dapat di-cross-compile ke Android dan dapat membuka archiv
 - [ ] Pastikan kunci selalu terikat pada `AccountId` dan tidak bisa dipakai lintas akun.
 - [ ] Buat `android/app` Gradle + Compose minimal yang memanggil health check dan archive uji.
 - [ ] Tambahkan unit test Rust untuk: enkripsi/dekripsi kunci, penolakan jika alias tidak ada atau rusak, archive tidak bisa dibuka tanpa kunci.
+- [ ] Verifikasi ulang dari checkout upstream bersih pada SHA lock dengan overlay diterapkan, lalu periksa repo porting untuk memastikan tidak ada source core upstream yang ikut ter-commit.
 
 ### Dependencies / Blocker
 
+- Akses ke upstream `lucasapolinarioo/zapfast-plus.git` untuk menentukan SHA dan checkout `../zapfast-plus-core`.
 - Ketersediaan NDK, cmake, dan compiler C++ untuk openh264/opus/sonora/SQLCipher.
 - API SQLCipher/rusqlite yang dipakai core belum diverifikasi untuk build Android. `[PERLU VERIFIKASI REPO]`
-- `whatsapp-rust` harus dapat dikompilasi untuk Android. Bila ada dependensi desktop leakage, patch minimal di crate wrapper atau minta perubahan upstream sesuai aturan dependensi repo.
+- `whatsapp-rust` harus dapat dikompilasi untuk Android. Bila ada dependensi desktop leakage, patch minimal di overlay atau crate wrapper, atau minta perubahan upstream sesuai aturan dependensi repo.
 
 ### Exit Criteria / Gate
+
+Jalankan pemeriksaan Rust dari `../zapfast-plus-core` setelah overlay `android/core/` diterapkan; build Android dari repo porting.
 
 - `cargo fmt --all --check`
 - `cargo clippy --locked --all-targets -- -D warnings`
@@ -73,6 +83,7 @@ Membuktikan Rust core dapat di-cross-compile ke Android dan dapat membuka archiv
 - `cargo test --locked --all-targets`
 - `cargo test --locked --all-targets --all-features`
 - `RUSTDOCFLAGS='-D warnings' cargo doc --locked --all-features --no-deps`
+- Clean checkout pada SHA `android/upstream.lock` + overlay `android/core/` lolos pemeriksaan Rust; repo porting tidak melacak source upstream di luar `android/`.
 - Build silang `aarch64-linux-android` dan `x86_64-linux-android` berhasil.
 - `./gradlew assembleDebug` berhasil.
 - Di perangkat/emulator: aplikasi terbuka, health check lolos, archive uji terenkripsi bisa dibuat dan dibuka dengan Keystore.
@@ -86,7 +97,7 @@ Memisahkan dependensi desktop dari core dan menyediakan API UniFFI/JNI yang stab
 
 ### Deliverable
 
-- Modul `src/mobile/` untuk controller runtime mobile, state akun, DTO event, dan adaptasi `Command`/`Event`.
+- Overlay `android/core/src/mobile/` untuk controller runtime mobile, state akun, DTO event, dan adaptasi `Command`/`Event`; file ini diterapkan ke checkout upstream sebelum build/test.
 - API UniFFI di `android/rust` untuk membuat/menghapus akun, mengirim command, polling/streaming event, dan mengelola lifecycle service.
 - Abstraksi platform untuk Keystore, filesystem app, waktu, dan audio/video hooks yang tidak membawa tipe desktop.
 - Test DTO dan pemetaan event.
@@ -94,7 +105,7 @@ Memisahkan dependensi desktop dari core dan menyediakan API UniFFI/JNI yang stab
 ### Task Teknis
 
 - [ ] Petakan `AccountId`, `Backend`, `Command`, `Event`, `Chat`, `Message`, `Content`, `CallAction`, `CallEvent`, dan use case UI di core. `[PERLU VERIFIKASI REPO]` untuk field yang diekspos.
-- [ ] Buat `src/mobile/mod.rs`, `src/mobile/dto.rs`, `src/mobile/runtime.rs`, dan modul terkait. Nama final mengikuti struktur existing.
+- [ ] Buat file overlay `android/core/src/mobile/mod.rs`, `android/core/src/mobile/dto.rs`, `android/core/src/mobile/runtime.rs`, dan modul terkait; terapkan ke checkout upstream untuk build/test. Nama final mengikuti struktur existing.
 - [ ] Ganti ketergantungan `Waker` desktop dengan trait/abstraksi callback atau channel yang bisa dipenuhi Android. Jangan mengekspos `egui` atau `fastframe_shell::Waker` ke FFI.
 - [ ] Implementasikan controller yang memegang `HashMap<AccountId, BackendHandle>` dan meneruskan `Command` ke backend yang tepat.
 - [ ] Implementasikan event queue: event membawa `AccountId`, chat, message, call, backup, dan error; event akun hidden tetap diproses untuk state akun itu tanpa receipt baca.
@@ -402,13 +413,13 @@ Menyatukan semua fase menjadi satu aplikasi lengkap, membangun APK arm64 otomati
 - [ ] Pastikan `dev` sudah memuat semua commit topik; integrasikan ke `main` hanya setelah semua gate lolos dan pengguna setuju.
 - [ ] Buat workflow `.github/workflows/android.yml`:
   - Trigger push ke `main` dan `workflow_dispatch`.
-  - Job Rust desktop checks.
+  - Job Rust desktop checks: clone upstream, checkout SHA dari `android/upstream.lock` (detached), salin overlay `android/core/` ke root checkout upstream, lalu jalankan enam perintah pemeriksaan Rust dari checkout tersebut.
   - Job setup JDK, Android SDK/NDK, Rust targets, cache.
-  - Build `android/rust` `aarch64-linux-android` dan `x86_64-linux-android`.
-  - `./gradlew assembleRelease` atau `assembleDebug` sesuai konfigurasi signing.
+  - Job build Android: clone/checkout upstream pada SHA `android/upstream.lock`, terapkan overlay `android/core/`, build `android/rust` untuk `aarch64-linux-android` dan `x86_64-linux-android` dengan path ke checkout upstream hasil overlay.
+  - `./gradlew assembleRelease` atau `assembleDebug` sesuai konfigurasi signing dari repo porting.
   - Decode keystore dari GitHub Secrets, jangan pernah print isi/secret.
   - Upload APK arm64 sebagai artifact; bila rilis, upload ke GitHub Release private repo.
-- [ ] Tambahkan dokumentasi cara build lokal, signing, dan instalasi APK di `android/docs` atau dokumen Android yang disepakati. Jangan bocorkan keystore/password.
+- [ ] Tambahkan dokumentasi cara checkout upstream, menerapkan overlay, build lokal, signing, dan instalasi APK di `android/docs` atau dokumen Android yang disepakati. Jangan bocorkan keystore/password.
 - [ ] Jalankan seluruh matriks pengujian perangkat nyata di Section 11.
 - [ ] Perbarui PRD jika ada acceptance criteria yang terbukti tidak mungkin; jangan diam-diam menurunkan scope.
 - [ ] Hapus file sementara, cache, screenshot yang tidak perlu, dan directory QA sekali pakai.
@@ -489,12 +500,15 @@ Gunakan perangkat Android fisik untuk semua item berikut. Emulator hanya untuk s
 
 ### Job
 
-1. `rust-checks`: checkout, toolchain, cache Cargo, jalankan enam perintah desktop checks.
+Semua job yang menjalankan pemeriksaan Rust atau build Android harus checkout upstream pada SHA `android/upstream.lock` terlebih dahulu, di direktori kerja di luar source tree repo porting (misalnya `../zapfast-plus-core` atau direktori runner temp), lalu menyalin overlay `android/core/` ke root checkout upstream sebelum menjalankan perintah.
+
+1. `rust-checks`: checkout repo porting, clone upstream dan checkout SHA `android/upstream.lock`, terapkan overlay `android/core/`, toolchain, cache Cargo, jalankan enam perintah desktop checks dari checkout upstream.
 2. `android-build`:
+   - checkout repo porting, clone upstream dan checkout SHA `android/upstream.lock`, terapkan overlay `android/core/`.
    - setup JDK, Android SDK, NDK, Rust targets.
-   - `cargo ndk` untuk `arm64-v8a` (wajib) dan `x86_64` (opsional CI, wajib lokal/diuji).
+   - `cargo ndk` untuk `arm64-v8a` (wajib) dan `x86_64` (opsional CI, wajib lokal/diuji) dengan crate `android/rust` yang merujuk checkout upstream hasil overlay.
    - decode keystore release dari secret ke runner temp lalu hapus setelah build.
-   - `./gradlew assembleRelease` (atau `assembleDebug` untuk workflow non-release).
+   - `./gradlew assembleRelease` (atau `assembleDebug` untuk workflow non-release) dari `android/`.
    - verifikasi APK dengan `apksigner verify`.
    - upload artifact APK dan mapping/checksum bila ada.
 3. `release` (opsional, hanya tag/release pribadi yang diminta):
@@ -514,7 +528,8 @@ Nama secret final `[PERLU VERIFIKASI REPO]` dan didokumentasikan untuk pemilik r
 ### Aturan Repo dan Upstream
 
 - Repo pribadi: `origin` = `https://github.com/yuutaa7x/zapfast-plus-android.git`.
-- Upstream kode: `upstream` = `https://github.com/lucasapolinarioo/zapfast-plus.git`.
-- Sinkronisasi upstream dilakukan di `dev` dengan merge/rebase yang menjaga perubahan Android; jangan menimpa work upstream secara tidak sengaja. Konflik diselesaikan dengan mempertahankan perilaku upstream untuk desktop dan patch Android di lapisan terpisah.
-- Tidak force-push ke `main` atau `dev`.
+- Upstream kode: `https://github.com/lucasapolinarioo/zapfast-plus.git`; SHA commit yang dipakai dicatat di `android/upstream.lock`. Checkout lokal berada di `../zapfast-plus-core` dan tidak di-commit. Remote `upstream` di repo porting bersifat opsional dan hanya untuk fetch referensi; CI tetap clone URL upstream lalu checkout SHA lock.
+- Sinkronisasi upstream: ganti SHA di `android/upstream.lock`, checkout upstream baru di `../zapfast-plus-core`, terapkan ulang overlay `android/core/`, jalankan semua pemeriksaan, lalu sesuaikan overlay di `dev`. Jangan merge riwayat upstream ke repo porting; repo ini hanya berisi lapisan porting dan dokumen.
+- Jangan menimpa file upstream di checkout lokal tanpa menyalin perubahannya ke overlay `android/core/`; source kebenaran perubahan core Android adalah file overlay di repo porting.
+- Jangan force-push ke `main` atau `dev`.
 - Push, merge `dev` ke `main`, dan pembuatan rilis hanya setelah pemeriksaan lokal dan persetujuan pengguna.
