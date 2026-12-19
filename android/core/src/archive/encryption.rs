@@ -139,13 +139,13 @@ fn identity_for(parent: &Path) -> Result<String> {
 }
 
 fn platform_store() -> Result<std::sync::Arc<dyn CredentialStoreApi>> {
-    #[cfg(feature = "android")]
+    #[cfg(not(feature = "desktop"))]
     {
         anyhow::bail!(
-            "Android Keystore credential store is not available yet; the archive stays encrypted"
+            "Platform credential store is not available yet; the archive stays encrypted"
         );
     }
-    #[cfg(not(feature = "android"))]
+    #[cfg(feature = "desktop")]
     {
         #[cfg(target_os = "linux")]
         let store = zbus_secret_service_keyring_store::Store::new();
