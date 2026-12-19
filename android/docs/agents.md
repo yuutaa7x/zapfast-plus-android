@@ -147,7 +147,7 @@ Abstraksi minimal yang dibutuhkan:
 1. Baca aturan upstream `../zapfast-plus-core/AGENTS.md` (jika checkout tersedia), `android/docs/prd.md`, `android/docs/roadmap.md`, dan bagian kode terkait di checkout upstream sebelum mengubah apa pun.
 2. Tentukan fase roadmap dan task kecil yang dikerjakan. Jangan mengerjakan fitur di luar task.
 3. Periksa branch aktif dan status Git. Bekerja di `dev`; jangan commit ke `main`.
-4. Pastikan checkout upstream berada di `../zapfast-plus-core` pada SHA `android/upstream.lock` dan overlay `android/core/` sudah diterapkan sebelum build atau test. Untuk perubahan core, edit overlay di `android/core/` lalu terapkan ulang ke checkout upstream; jangan biarkan perubahan hanya ada di checkout lokal.
+4. Pastikan checkout upstream berada di `../zapfast-plus-core` pada SHA `android/upstream.lock` dan overlay `android/core/` sudah diterapkan sebelum build atau test. Dari root repo porting jalankan `powershell -NoProfile -ExecutionPolicy Bypass -File android/scripts/sync-core.ps1` (Windows) atau `pwsh -NoProfile -File android/scripts/sync-core.ps1` (Linux/CI); skrip memeriksa SHA checkout terhadap lock sebelum menyalin overlay. Untuk perubahan core, edit overlay di `android/core/` lalu terapkan ulang ke checkout upstream; jangan biarkan perubahan hanya ada di checkout lokal.
 5. Untuk fungsi/perilaku yang diubah, grep semua caller dan test di checkout upstream setelah overlay, lalu buat perubahan terkecil yang lengkap termasuk caller, test, fixture, resource, dan manifest bila diperlukan.
 6. Tandai informasi API yang belum pasti sebagai `[PERLU VERIFIKASI REPO]` dan cek ke kode/upstream; jangan menebak signature.
 7. Jalankan unit test dan check relevan sedini mungkin. Jangan menunggu akhir fitur untuk mengetahui build rusak. Periksa juga bahwa checkout bersih pada SHA lock + overlay dapat direproduksi.
@@ -179,18 +179,26 @@ Semua harus lolos sebelum task Android ditandai selesai, karena perubahan gating
 
 ### 5.2 Pemeriksaan Android
 
-Prasyarat: checkout `../zapfast-plus-core` pada SHA `android/upstream.lock` dengan overlay `android/core/` sudah diterapkan, atau jalankan ulang prosedur overlay sebelum build. Perintah aktual bergantung pada nama package, lokasi manifest, dan konfigurasi Gradle yang ditetapkan di Fase 1. Template yang harus diverifikasi lalu dicatat di README build:
+Prasyarat: checkout `../zapfast-plus-core` pada SHA `android/upstream.lock` dengan overlay `android/core/` sudah diterapkan. Jalankan sinkronisasi dari root repo porting:
 
-```sh
-cargo ndk -t arm64-v8a -t x86_64 -o android/app/src/main/jniLibs \
-  --manifest-path android/rust/Cargo.toml \
-  build --no-default-features --features android
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File android/scripts/sync-core.ps1
 ```
 
-Perintah di atas dijalankan dari repo porting. `android/rust/Cargo.toml` merujuk checkout upstream hasil overlay (`../zapfast-plus-core` relatif repo porting); path dependency final `[PERLU VERIFIKASI REPO]`.
+Di Linux/CI gunakan `pwsh -NoProfile -File android/scripts/sync-core.ps1`; untuk checkout di lokasi lain tambahkan `-CoreDir <path>`. `-SkipLockCheck` hanya untuk uji lokal, bukan build normal.
 
-- `[PERLU VERIFIKASI REPO]` untuk nama package, lokasi output `jniLibs`, dan apakah `--manifest-path`/feature harus diteruskan dengan cara berbeda.
-- Verifikasi juga build Android tanpa fitur desktop tidak menarik crate `eframe`, `egui`, `rfd`, `fastframe-update`, atau `ffmpeg`.
+Pastikan shell aktif memakai JDK 21 (`JAVA_HOME`), Android SDK (`ANDROID_HOME`), dan NDK (`ANDROID_NDK_HOME`, misalnya `C:\Android\Sdk\ndk\27.2.12479018`). Di Windows, environment User/Machine yang baru diset terlihat di shell baru; shell lama harus di-set ulang.
+
+Perintah build crate `android/rust` yang sudah terverifikasi untuk skeleton UniFFI minimal (jalankan dari `android/rust`; `cargo ndk` 4.1.2 membaca manifest dari cwd dan gagal dengan `--manifest-path`):
+
+```sh
+cd android/rust
+cargo ndk -t arm64-v8a -t x86_64 -o target/jniLibs build --release
+```
+
+Setelah `android/rust` merujuk checkout upstream hasil overlay, path dependency dan flag fitur core (`--no-default-features --features android`) ditambahkan dan diverifikasi ulang. Output final untuk aplikasi diarahkan ke `android/app/src/main/jniLibs` saat project Gradle ada.
+
+- Verifikasi build Android tanpa fitur desktop tidak menarik crate `eframe`, `egui`, `rfd`, `fastframe-update`, atau `ffmpeg`.
 - Emulator x86_64 dan perangkat arm64 harus bisa memuat library.
 
 Build Gradle:
