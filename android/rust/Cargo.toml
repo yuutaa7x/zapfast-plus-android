@@ -1,0 +1,12 @@
+[package]
+name = "zapfast-android"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "zapfast_android"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+uniffi = "0.33"
