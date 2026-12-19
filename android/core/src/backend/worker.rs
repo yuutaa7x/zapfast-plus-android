@@ -17304,6 +17304,7 @@ impl PreparedAttachment {
 
 /// Decodes arbitrary audio bytes (OGG/Opus, MP3, M4A, AAC, WAV, AMR, etc.) to
 /// mono 48 kHz PCM for voice-note re-encoding.
+#[cfg(feature = "desktop")]
 fn decode_audio_bytes_to_mono_48k(bytes: &[u8]) -> Result<Vec<f32>, String> {
     if let Ok(samples) = crate::voice::decode(bytes)
         && !samples.is_empty()
@@ -17345,6 +17346,18 @@ fn decode_audio_bytes_to_mono_48k(bytes: &[u8]) -> Result<Vec<f32>, String> {
         return Err("Decoded audio is empty".to_owned());
     }
     Ok(samples)
+}
+
+/// Mobile audio decoding uses the in-process decoder when it supports the
+/// format. Other formats need the mobile media pipeline, which is not wired yet.
+#[cfg(not(feature = "desktop"))]
+fn decode_audio_bytes_to_mono_48k(bytes: &[u8]) -> Result<Vec<f32>, String> {
+    if let Ok(samples) = crate::voice::decode(bytes)
+        && !samples.is_empty()
+    {
+        return Ok(samples);
+    }
+    Err("audio decoding for this format is not available on this platform yet".to_owned())
 }
 
 fn encode_jpeg(image: &image::DynamicImage, quality: u8) -> Result<Vec<u8>, String> {
