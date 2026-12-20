@@ -1,5 +1,6 @@
 //! Mobile platform abstractions and shared DTOs.
 
+pub mod archive_smoke;
 pub mod attachment;
 
 /// Shared message page size. Desktop reads it from the UI module.
