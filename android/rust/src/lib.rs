@@ -6,13 +6,13 @@ use zapfast::mobile::archive_smoke;
 
 #[derive(Debug, uniffi::Error)]
 pub enum BridgeError {
-    Archive { message: String },
+    Archive { reason: String },
 }
 
 impl fmt::Display for BridgeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Archive { message } => f.write_str(message),
+            Self::Archive { reason } => f.write_str(reason),
         }
     }
 }
@@ -29,7 +29,7 @@ pub fn health_check() -> String {
 #[uniffi::export]
 pub fn archive_smoke_write(path: String, key: Vec<u8>) -> Result<String, BridgeError> {
     archive_smoke::write(&path, &key).map_err(|error| BridgeError::Archive {
-        message: format!("{error:#}"),
+        reason: format!("{error:#}"),
     })
 }
 
@@ -38,6 +38,6 @@ pub fn archive_smoke_write(path: String, key: Vec<u8>) -> Result<String, BridgeE
 #[uniffi::export]
 pub fn archive_smoke_read(path: String, key: Vec<u8>) -> Result<String, BridgeError> {
     archive_smoke::read(&path, &key).map_err(|error| BridgeError::Archive {
-        message: format!("{error:#}"),
+        reason: format!("{error:#}"),
     })
 }
