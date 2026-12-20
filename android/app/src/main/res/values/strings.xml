@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZapFast</string>
+    <string name="smoke_title">Uji Coba Android Fase 1</string>
+    <string name="smoke_loading">Menjalankan uji coba…</string>
+    <string name="smoke_health_label">Pustaka native termuat (health_check)</string>
+    <string name="smoke_keystore_archive_label">Arsip SQLCipher dengan kunci Keystore</string>
+    <string name="smoke_wrong_key_label">Arsip menolak kunci yang salah</string>
+    <string name="smoke_pass">LULUS</string>
+    <string name="smoke_fail">GAGAL</string>
+</resources>

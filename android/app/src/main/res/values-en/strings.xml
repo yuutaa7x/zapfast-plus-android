@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZapFast</string>
+    <string name="smoke_title">Phase 1 Android Smoke Test</string>
+    <string name="smoke_loading">Running smoke test…</string>
+    <string name="smoke_health_label">Native library loaded (health_check)</string>
+    <string name="smoke_keystore_archive_label">SQLCipher archive with Keystore key</string>
+    <string name="smoke_wrong_key_label">Archive rejects a wrong key</string>
+    <string name="smoke_pass">PASS</string>
+    <string name="smoke_fail">FAIL</string>
+</resources>
