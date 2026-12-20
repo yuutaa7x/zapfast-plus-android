@@ -210,6 +210,17 @@ cd android
 
 Di Windows gunakan `.\gradlew.bat assembleDebug` dari `android/`. Untuk release lokal, `assembleRelease` memerlukan signing config yang tidak boleh memuat secret hardcoded.
 
+`libzapfast_android.so` membutuhkan `libc++_shared.so`. File itu harus disalin dari NDK `27.2.12479018` ke folder `jniLibs` sebelum `assembleDebug`. Kedua file `.so` tidak di-commit karena `android/app/src/main/jniLibs/` di-ignore. Untuk checkout bersih, jalankan dari root repo porting:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File android/scripts/copy-libcxx.ps1
+```
+
+Di Linux/CI gunakan `pwsh -NoProfile -File android/scripts/copy-libcxx.ps1`; tambahkan `-NdkDir <path>` bila `ANDROID_NDK_HOME` tidak diset. Skrip menyalin file berikut:
+
+- `toolchains/llvm/prebuilt/<host>/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so` -> `android/app/src/main/jniLibs/arm64-v8a/libc++_shared.so`
+- `toolchains/llvm/prebuilt/<host>/sysroot/usr/lib/arm-linux-androideabi/libc++_shared.so` -> `android/app/src/main/jniLibs/armeabi-v7a/libc++_shared.so`
+
 ### 5.3 Checklist Sebelum Menandai Task Selesai
 
 - [ ] Perubahan sesuai task dan hanya menyentuh file yang perlu.
