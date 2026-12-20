@@ -8,5 +8,19 @@ publish = false
 name = "zapfast_android"
 crate-type = ["cdylib", "lib"]
 
+[features]
+cli = ["uniffi/cli"]
+
 [dependencies]
 uniffi = "0.33"
+zapfast = { path = "../../../zapfast-plus-core", default-features = false, features = ["android"] }
+
+# Match the core checkout so development builds reuse the same dependency cache.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.build-override]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
