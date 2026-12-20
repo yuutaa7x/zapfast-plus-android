@@ -21,7 +21,11 @@ pub struct Edited {
 pub(crate) const PREVIEW_SIDE: usize = 1024;
 
 /// Resize pasted pixels on a blocking worker, premultiplying transparent colours first.
-pub(crate) fn preview(width: usize, height: usize, rgba: &[u8]) -> Option<crate::mobile::image::ColorImage> {
+pub(crate) fn preview(
+    width: usize,
+    height: usize,
+    rgba: &[u8],
+) -> Option<crate::mobile::image::ColorImage> {
     let (width, height) = (u32::try_from(width).ok()?, u32::try_from(height).ok()?);
     if width == 0 || height == 0 {
         return None;
@@ -34,7 +38,7 @@ pub(crate) fn preview(width: usize, height: usize, rgba: &[u8]) -> Option<crate:
             *pixel = crate::mobile::image::Color32::from_rgba_unmultiplied(
                 pixel[0], pixel[1], pixel[2], pixel[3],
             )
-                .to_array();
+            .to_array();
         }
     }
     let picture = image::ImageBuffer::<image::Rgba<u8>, _>::from_raw(width, height, &*pixels)?;

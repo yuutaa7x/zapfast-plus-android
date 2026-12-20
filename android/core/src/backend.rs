@@ -2108,11 +2108,11 @@ pub enum Unsent {
     Gif,
 }
 
+#[cfg(not(feature = "desktop"))]
+pub use crate::mobile::waker::Waker;
 /// Cross-thread window wake handle: repaints whichever window exists.
 #[cfg(feature = "desktop")]
 pub use fastframe_shell::Waker;
-#[cfg(not(feature = "desktop"))]
-pub use crate::mobile::waker::Waker;
 
 /// UI handle to the backend runtime.
 pub struct Backend {

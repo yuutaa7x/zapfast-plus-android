@@ -2518,7 +2518,10 @@ impl PictureEdit {
     }
 
     /// Reopens a previously edited picture preserving crop, rotation, and strokes.
-    pub fn from_origin(target: crate::mobile::attachment::AttachmentId, origin: PictureOrigin) -> Self {
+    pub fn from_origin(
+        target: crate::mobile::attachment::AttachmentId,
+        origin: PictureOrigin,
+    ) -> Self {
         Self {
             target,
             source: origin.source,

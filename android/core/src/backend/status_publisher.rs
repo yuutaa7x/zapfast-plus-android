@@ -196,7 +196,10 @@ pub fn prepare_status_video_segments(
     _options: StatusMediaOptions,
     _work_dir: &Path,
 ) -> Result<Vec<PreparedStatusVideoClip>, String> {
-    Err("Status video publishing needs the mobile media pipeline, which is not wired yet".to_owned())
+    Err(
+        "Status video publishing needs the mobile media pipeline, which is not wired yet"
+            .to_owned(),
+    )
 }
 
 fn mp4_duration_secs(path: &Path) -> Option<f64> {

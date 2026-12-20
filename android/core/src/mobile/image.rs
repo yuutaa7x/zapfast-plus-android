@@ -67,7 +67,9 @@ impl ColorImage {
                 .as_chunks::<4>()
                 .0
                 .iter()
-                .map(|pixel| Color32::from_rgba_unmultiplied(pixel[0], pixel[1], pixel[2], pixel[3]))
+                .map(|pixel| {
+                    Color32::from_rgba_unmultiplied(pixel[0], pixel[1], pixel[2], pixel[3])
+                })
                 .collect(),
         }
     }

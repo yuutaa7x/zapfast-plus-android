@@ -74,8 +74,8 @@ use super::{
     Command, Event, GroupEdit, LinkStatus, MessageRemovalOutcome, Refusal, SendTurn, Unsent, Waker,
     read_sync::ReadSync,
 };
-use crate::mobile::PAGE;
 use crate::archive::Archive;
+use crate::mobile::PAGE;
 use crate::model::UploadGate;
 use crate::model::{
     ATTACHMENT_DOWNLOAD_LIMIT, Chat, ChatId, ChatKind, Contact, Content, Delivery, Gif, GifError,
@@ -9716,7 +9716,8 @@ impl Worker {
                 let events = self.events.clone();
                 let waker = self.waker.clone();
                 tokio::task::spawn_blocking(move || {
-                    let mut dialog = crate::mobile::dialog::FileDialog::new().set_title("Save album");
+                    let mut dialog =
+                        crate::mobile::dialog::FileDialog::new().set_title("Save album");
                     if let Some(downloads) = directories::UserDirs::new()
                         .and_then(|dirs| dirs.download_dir().map(Path::to_path_buf))
                     {

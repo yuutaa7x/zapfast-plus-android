@@ -15,10 +15,7 @@ pub(crate) fn rgb_image(
     out: (usize, usize),
     _turns: u8,
 ) -> ColorImage {
-    ColorImage::filled(
-        [out.0.max(1), out.1.max(1)],
-        Color32::from_rgb(0, 0, 0),
-    )
+    ColorImage::filled([out.0.max(1), out.1.max(1)], Color32::from_rgb(0, 0, 0))
 }
 
 pub(crate) fn orientation_turns(orientation: u8) -> u8 {
