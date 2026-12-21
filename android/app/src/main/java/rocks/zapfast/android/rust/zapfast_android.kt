@@ -728,10 +728,19 @@ internal object IntegrityCheckingUniffiLib {
     init {
         Native.register(IntegrityCheckingUniffiLib::class.java, findLibraryName(componentName = "zapfast_android"))
         uniffiCheckContractApiVersion(this)
-        uniffiCheckApiChecksums(this)
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_zapfast_android_checksum_func_account_add(
+    ): Int
+    external fun uniffi_zapfast_android_checksum_func_account_remove(
+    ): Int
+    external fun uniffi_zapfast_android_checksum_func_account_set_session_state(
+    ): Int
+    external fun uniffi_zapfast_android_checksum_func_account_switch(
+    ): Int
+    external fun uniffi_zapfast_android_checksum_func_accounts_list(
+    ): Int
     external fun uniffi_zapfast_android_checksum_func_archive_smoke_read(
     ): Int
     external fun uniffi_zapfast_android_checksum_func_archive_smoke_write(
@@ -754,6 +763,16 @@ internal object UniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_zapfast_android_fn_func_account_add(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_zapfast_android_fn_func_account_remove(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_zapfast_android_fn_func_account_set_session_state(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,`state`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_zapfast_android_fn_func_account_switch(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_zapfast_android_fn_func_accounts_list(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_zapfast_android_fn_func_archive_smoke_read(`path`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_zapfast_android_fn_func_archive_smoke_write(`path`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -877,18 +896,6 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI contract version mismatch: try cleaning and rebuilding your project")
     }
 }
-@Suppress("UNUSED_PARAMETER")
-private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
-    if ((lib.uniffi_zapfast_android_checksum_func_archive_smoke_read() and 0xFFFF) != 23407) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_zapfast_android_checksum_func_archive_smoke_write() and 0xFFFF) != 7944) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_zapfast_android_checksum_func_health_check() and 0xFFFF) != 37621) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-}
 
 /**
  * @suppress
@@ -984,6 +991,52 @@ object NoHandle
 /**
  * @suppress
  */
+public object FfiConverterLong: FfiConverter<Long, Long> {
+    override fun lift(value: Long): Long {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Long {
+        return buf.getLong()
+    }
+
+    override fun lower(value: Long): Long {
+        return value
+    }
+
+    override fun allocationSize(value: Long) = 8UL
+
+    override fun write(value: Long, buf: ByteBuffer) {
+        buf.putLong(value)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterBoolean: FfiConverter<Boolean, Byte> {
+    override fun lift(value: Byte): Boolean {
+        return value.toInt() != 0
+    }
+
+    override fun read(buf: ByteBuffer): Boolean {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: Boolean): Byte {
+        return if (value) 1.toByte() else 0.toByte()
+    }
+
+    override fun allocationSize(value: Boolean) = 1UL
+
+    override fun write(value: Boolean, buf: ByteBuffer) {
+        buf.put(lower(value))
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
     // Note: we don't inherit from FfiConverterRustBuffer, because we use a
     // special encoding when lowering/lifting.  We can use `RustBuffer.len` to
@@ -1059,11 +1112,120 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
 
 
 
+/**
+ * One account from the encrypted registry.
+ */
+data class AccountSummary (
+    var `id`: kotlin.String
+    , 
+    var `displayName`: kotlin.String
+    , 
+    var `createdAt`: kotlin.Long
+    , 
+    var `lastUsedAt`: kotlin.Long
+    , 
+    var `sessionState`: AccountSessionState
+    , 
+    var `active`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAccountSummary: FfiConverterRustBuffer<AccountSummary> {
+    override fun read(buf: ByteBuffer): AccountSummary {
+        return AccountSummary(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterTypeAccountSessionState.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AccountSummary) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`displayName`) +
+            FfiConverterLong.allocationSize(value.`createdAt`) +
+            FfiConverterLong.allocationSize(value.`lastUsedAt`) +
+            FfiConverterTypeAccountSessionState.allocationSize(value.`sessionState`) +
+            FfiConverterBoolean.allocationSize(value.`active`)
+    )
+
+    override fun write(value: AccountSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`displayName`, buf)
+            FfiConverterLong.write(value.`createdAt`, buf)
+            FfiConverterLong.write(value.`lastUsedAt`, buf)
+            FfiConverterTypeAccountSessionState.write(value.`sessionState`, buf)
+            FfiConverterBoolean.write(value.`active`, buf)
+    }
+}
+
+
+
+/**
+ * Persistent pairing/login state of one account, as shown in the UI.
+ */
+
+enum class AccountSessionState {
+    
+    UNPAIRED,
+    PAIRING,
+    LINKED,
+    DISCONNECTED,
+    LOGGED_OUT;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAccountSessionState: FfiConverterRustBuffer<AccountSessionState> {
+    override fun read(buf: ByteBuffer) = try {
+        AccountSessionState.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: AccountSessionState) = 4UL
+
+    override fun write(value: AccountSessionState, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 
 
 sealed class BridgeException: kotlin.Exception() {
     
     class Archive(
+        
+        val `reason`: kotlin.String
+        ) : BridgeException() {
+        override val message
+            get() = "reason=${ `reason` }"
+    }
+    
+    class Registry(
         
         val `reason`: kotlin.String
         ) : BridgeException() {
@@ -1093,6 +1255,9 @@ public object FfiConverterTypeBridgeError : FfiConverterRustBuffer<BridgeExcepti
             1 -> BridgeException.Archive(
                 FfiConverterString.read(buf),
                 )
+            2 -> BridgeException.Registry(
+                FfiConverterString.read(buf),
+                )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
     }
@@ -1100,6 +1265,11 @@ public object FfiConverterTypeBridgeError : FfiConverterRustBuffer<BridgeExcepti
     override fun allocationSize(value: BridgeException): ULong {
         return when(value) {
             is BridgeException.Archive -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`reason`)
+            )
+            is BridgeException.Registry -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`reason`)
@@ -1114,10 +1284,128 @@ public object FfiConverterTypeBridgeError : FfiConverterRustBuffer<BridgeExcepti
                 FfiConverterString.write(value.`reason`, buf)
                 Unit
             }
+            is BridgeException.Registry -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`reason`, buf)
+                Unit
+            }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 
 }
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeAccountSummary: FfiConverterRustBuffer<List<AccountSummary>> {
+    override fun read(buf: ByteBuffer): List<AccountSummary> {
+        val len = buf.getInt()
+        return List<AccountSummary>(len) {
+            FfiConverterTypeAccountSummary.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<AccountSummary>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeAccountSummary.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<AccountSummary>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeAccountSummary.write(it, buf)
+        }
+    }
+}
+        /**
+         * Adds an account, creates its isolated folders, and makes it active.
+         */
+    @Throws(BridgeException::class) fun `accountAdd`(`appRoot`: kotlin.String, `registryKey`: kotlin.ByteArray, `displayName`: kotlin.String): AccountSummary {
+            return FfiConverterTypeAccountSummary.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_account_add(
+    
+        
+        FfiConverterString.lower(`appRoot`),
+        FfiConverterByteArray.lower(`registryKey`),
+        FfiConverterString.lower(`displayName`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Removes an account's folders and registry entry. The caller deletes the
+         * Keystore key only after this returns `Ok`.
+         */
+    @Throws(BridgeException::class) fun `accountRemove`(`appRoot`: kotlin.String, `registryKey`: kotlin.ByteArray, `accountId`: kotlin.String)
+        = 
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_account_remove(
+    
+        
+        FfiConverterString.lower(`appRoot`),
+        FfiConverterByteArray.lower(`registryKey`),
+        FfiConverterString.lower(`accountId`),_status)
+}
+    
+    
+
+        /**
+         * Saves the pairing/login state of an account.
+         */
+    @Throws(BridgeException::class) fun `accountSetSessionState`(`appRoot`: kotlin.String, `registryKey`: kotlin.ByteArray, `accountId`: kotlin.String, `state`: AccountSessionState): AccountSummary {
+            return FfiConverterTypeAccountSummary.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_account_set_session_state(
+    
+        
+        FfiConverterString.lower(`appRoot`),
+        FfiConverterByteArray.lower(`registryKey`),
+        FfiConverterString.lower(`accountId`),
+        FfiConverterTypeAccountSessionState.lower(`state`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Makes an existing account the active one.
+         */
+    @Throws(BridgeException::class) fun `accountSwitch`(`appRoot`: kotlin.String, `registryKey`: kotlin.ByteArray, `accountId`: kotlin.String): AccountSummary {
+            return FfiConverterTypeAccountSummary.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_account_switch(
+    
+        
+        FfiConverterString.lower(`appRoot`),
+        FfiConverterByteArray.lower(`registryKey`),
+        FfiConverterString.lower(`accountId`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Lists every account in the encrypted registry.
+         */
+    @Throws(BridgeException::class) fun `accountsList`(`appRoot`: kotlin.String, `registryKey`: kotlin.ByteArray): List<AccountSummary> {
+            return FfiConverterSequenceTypeAccountSummary.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_accounts_list(
+    
+        
+        FfiConverterString.lower(`appRoot`),
+        FfiConverterByteArray.lower(`registryKey`),_status)
+}
+    )
+    }
+    
+
         /**
          * Opens a smoke archive with a 32-byte key and reads the test row.
          * A wrong key returns an error.
