@@ -78,5 +78,9 @@ class SessionRepository(context: Context) : AutoCloseable {
 
     private companion object {
         const val EVENT_BUFFER_CAPACITY = 64
+
+        init {
+            System.loadLibrary("zapfast_android")
+        }
     }
 }
