@@ -26,8 +26,11 @@
     <string name="accounts_state_unpaired">Not linked</string>
     <string name="accounts_state_pairing">Pairing</string>
     <string name="accounts_state_linked">Linked</string>
+    <string name="accounts_state_connecting">Connecting</string>
+    <string name="accounts_state_connected">Connected</string>
     <string name="accounts_state_disconnected">Disconnected</string>
     <string name="accounts_state_logged_out">Logged out</string>
+    <string name="accounts_state_failed">Failed</string>
     <string name="chats_title">Chat list</string>
     <string name="chats_active_account">Active account: %1$s</string>
     <string name="chats_no_active">Select or add an account first.</string>

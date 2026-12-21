@@ -26,8 +26,11 @@
     <string name="accounts_state_unpaired">Belum tertaut</string>
     <string name="accounts_state_pairing">Menunggu pairing</string>
     <string name="accounts_state_linked">Tertaut</string>
+    <string name="accounts_state_connecting">Menghubungkan</string>
+    <string name="accounts_state_connected">Terhubung</string>
     <string name="accounts_state_disconnected">Terputus</string>
     <string name="accounts_state_logged_out">Keluar</string>
+    <string name="accounts_state_failed">Gagal</string>
     <string name="chats_title">Daftar chat</string>
     <string name="chats_active_account">Akun aktif: %1$s</string>
     <string name="chats_no_active">Pilih atau tambah akun terlebih dahulu.</string>

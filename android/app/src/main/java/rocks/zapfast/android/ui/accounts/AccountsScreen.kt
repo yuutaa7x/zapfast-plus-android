@@ -228,6 +228,9 @@ private fun sessionStateLabel(state: AccountSessionState): Int = when (state) {
     AccountSessionState.UNPAIRED -> R.string.accounts_state_unpaired
     AccountSessionState.PAIRING -> R.string.accounts_state_pairing
     AccountSessionState.LINKED -> R.string.accounts_state_linked
+    AccountSessionState.CONNECTING -> R.string.accounts_state_connecting
+    AccountSessionState.CONNECTED -> R.string.accounts_state_connected
     AccountSessionState.DISCONNECTED -> R.string.accounts_state_disconnected
     AccountSessionState.LOGGED_OUT -> R.string.accounts_state_logged_out
+    AccountSessionState.FAILED -> R.string.accounts_state_failed
 }
