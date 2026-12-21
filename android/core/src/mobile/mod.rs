@@ -1,6 +1,7 @@
 //! Mobile platform abstractions and shared DTOs.
 
 pub mod account_registry;
+pub mod archive_keys;
 pub mod archive_smoke;
 pub mod attachment;
 
@@ -17,5 +18,6 @@ pub mod emoji;
 pub mod image;
 pub mod markup;
 pub mod opener;
+pub mod session;
 pub mod waker;
 pub mod wallpaper;

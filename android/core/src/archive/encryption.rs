@@ -3,6 +3,7 @@
 use std::{fs, io::Read, path::Path};
 
 use anyhow::{Context, Result, ensure};
+#[cfg(feature = "desktop")]
 use keyring_core::api::CredentialStoreApi;
 use rusqlite::{Connection, OpenFlags};
 use sha2::{Digest, Sha256};
@@ -25,24 +26,41 @@ fn plaintext(path: &Path) -> Result<bool> {
 }
 
 pub(super) fn key_for(path: &Path) -> Result<Zeroizing<[u8; 32]>> {
-    let parent = path.parent().context("Archive has no parent directory")?;
-    fs::create_dir_all(parent)?;
-    let store = platform_store()?;
-    let entry = store
-        .build("rocks.zapfast.ZapFast", &identity_for(parent)?, None)
-        .map_err(keyring_error)
-        .context("The OS keyring could not open ZapFast's archive key")?;
-    key_from_entry(path, &entry)
+    #[cfg(feature = "desktop")]
+    {
+        let parent = path.parent().context("Archive has no parent directory")?;
+        fs::create_dir_all(parent)?;
+        let store = platform_store()?;
+        let entry = store
+            .build("rocks.zapfast.ZapFast", &identity_for(parent)?, None)
+            .map_err(keyring_error)
+            .context("The OS keyring could not open ZapFast's archive key")?;
+        key_from_entry(path, &entry)
+    }
+    #[cfg(not(feature = "desktop"))]
+    {
+        let parent = path.parent().context("Archive has no parent directory")?;
+        fs::create_dir_all(parent)?;
+        crate::mobile::archive_keys::key_for(path)
+    }
 }
 
 /// Copies the keyring entry when an archive moves to another folder.
 pub fn copy_archive_key(old_archive: &Path, new_archive: &Path) -> Result<()> {
-    if plaintext(old_archive)? {
-        return Ok(());
+    #[cfg(feature = "desktop")]
+    {
+        if plaintext(old_archive)? {
+            return Ok(());
+        }
+        copy_archive_key_in(old_archive, new_archive, &*platform_store()?)
     }
-    copy_archive_key_in(old_archive, new_archive, &*platform_store()?)
+    #[cfg(not(feature = "desktop"))]
+    {
+        crate::mobile::archive_keys::copy(old_archive, new_archive)
+    }
 }
 
+#[cfg(feature = "desktop")]
 fn copy_archive_key_in(
     old_archive: &Path,
     new_archive: &Path,
@@ -111,12 +129,20 @@ fn copy_archive_key_in(
 /// Deletes the keyring entry of an archive folder that is gone for good,
 /// such as a removed account's. Never call it while the archive exists.
 pub fn forget_archive_key(identity: &str) -> Result<()> {
-    let entry = platform_store()?
-        .build("rocks.zapfast.ZapFast", identity, None)
-        .map_err(keyring_error)?;
-    match entry.delete_credential() {
-        Ok(()) | Err(keyring_core::Error::NoEntry) => Ok(()),
-        Err(error) => Err(keyring_error(error)),
+    #[cfg(feature = "desktop")]
+    {
+        let entry = platform_store()?
+            .build("rocks.zapfast.ZapFast", identity, None)
+            .map_err(keyring_error)?;
+        match entry.delete_credential() {
+            Ok(()) | Err(keyring_core::Error::NoEntry) => Ok(()),
+            Err(error) => Err(keyring_error(error)),
+        }
+    }
+    #[cfg(not(feature = "desktop"))]
+    {
+        crate::mobile::archive_keys::forget_identity(identity);
+        Ok(())
     }
 }
 
@@ -138,28 +164,21 @@ fn identity_for(parent: &Path) -> Result<String> {
     ))
 }
 
+#[cfg(feature = "desktop")]
 fn platform_store() -> Result<std::sync::Arc<dyn CredentialStoreApi>> {
-    #[cfg(not(feature = "desktop"))]
-    {
-        anyhow::bail!(
-            "Platform credential store is not available yet; the archive stays encrypted"
-        );
-    }
-    #[cfg(feature = "desktop")]
-    {
-        #[cfg(target_os = "linux")]
-        let store = zbus_secret_service_keyring_store::Store::new();
-        #[cfg(target_os = "macos")]
-        let store = apple_native_keyring_store::keychain::Store::new();
-        #[cfg(windows)]
-        let store = windows_native_keyring_store::Store::new();
-        Ok(store
-            .map_err(keyring_error)
-            .context("Unlock your OS keyring and restart ZapFast")?
-            as std::sync::Arc<dyn CredentialStoreApi>)
-    }
+    #[cfg(target_os = "linux")]
+    let store = zbus_secret_service_keyring_store::Store::new();
+    #[cfg(target_os = "macos")]
+    let store = apple_native_keyring_store::keychain::Store::new();
+    #[cfg(windows)]
+    let store = windows_native_keyring_store::Store::new();
+    Ok(store
+        .map_err(keyring_error)
+        .context("Unlock your OS keyring and restart ZapFast")?
+        as std::sync::Arc<dyn CredentialStoreApi>)
 }
 
+#[cfg(feature = "desktop")]
 fn key_from_entry(path: &Path, entry: &keyring_core::Entry) -> Result<Zeroizing<[u8; 32]>> {
     match entry.get_secret() {
         Ok(secret) => {
@@ -194,6 +213,7 @@ fn key_from_entry(path: &Path, entry: &keyring_core::Entry) -> Result<Zeroizing<
 /// How the Windows store names `ERROR_NOT_ENOUGH_MEMORY`, which `CredWriteW`
 /// returns when Credential Manager holds as many credentials as it can take.
 /// The store keeps its error type private, so its text is what can be matched.
+#[cfg(feature = "desktop")]
 const WINDOWS_CREDENTIALS_FULL: &str = "Windows error code 8";
 
 /// A keyring error as one message.
@@ -202,6 +222,7 @@ const WINDOWS_CREDENTIALS_FULL: &str = "Windows error code 8";
 /// it as the source, so a chain printed with `{:#}` repeated it ("Platform
 /// failure: Windows error code 8: Windows error code 8"). A full Credential
 /// Manager is also named for what it is, with what to do about it.
+#[cfg(feature = "desktop")]
 fn keyring_error(error: keyring_core::Error) -> anyhow::Error {
     match &error {
         keyring_core::Error::PlatformFailure(inner)
@@ -215,6 +236,7 @@ fn keyring_error(error: keyring_core::Error) -> anyhow::Error {
     }
 }
 
+#[cfg(feature = "desktop")]
 fn create_key(entry: &keyring_core::Entry) -> Result<Zeroizing<[u8; 32]>> {
     let mut key = Zeroizing::new([0; 32]);
     getrandom::fill(key.as_mut()).context("Could not generate an archive key")?;

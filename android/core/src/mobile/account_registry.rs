@@ -42,8 +42,11 @@ pub enum SessionState {
     Unpaired,
     Pairing,
     Linked,
+    Connecting,
+    Connected,
     Disconnected,
     LoggedOut,
+    Failed,
 }
 
 impl SessionState {
@@ -52,8 +55,11 @@ impl SessionState {
             Self::Unpaired => "unpaired",
             Self::Pairing => "pairing",
             Self::Linked => "linked",
+            Self::Connecting => "connecting",
+            Self::Connected => "connected",
             Self::Disconnected => "disconnected",
             Self::LoggedOut => "logged_out",
+            Self::Failed => "failed",
         }
     }
 
@@ -62,8 +68,11 @@ impl SessionState {
             "unpaired" => Ok(Self::Unpaired),
             "pairing" => Ok(Self::Pairing),
             "linked" => Ok(Self::Linked),
+            "connecting" => Ok(Self::Connecting),
+            "connected" => Ok(Self::Connected),
             "disconnected" => Ok(Self::Disconnected),
             "logged_out" => Ok(Self::LoggedOut),
+            "failed" => Ok(Self::Failed),
             other => bail!("The account registry has an unknown session state: {other}"),
         }
     }
