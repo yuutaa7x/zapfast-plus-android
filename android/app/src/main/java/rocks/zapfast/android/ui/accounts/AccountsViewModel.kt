@@ -11,36 +11,44 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rocks.zapfast.android.data.AccountRepository
+import rocks.zapfast.android.data.AppSession
 import rocks.zapfast.android.rust.AccountSummary
+import rocks.zapfast.android.service.ServiceController
+import rocks.zapfast.android.service.ServiceState
+import rocks.zapfast.android.service.ServiceStatus
 
 data class AccountsUiState(
     val loading: Boolean = true,
     val busy: Boolean = false,
     val accounts: List<AccountSummary> = emptyList(),
     val error: String? = null,
+    val serviceStatus: ServiceStatus = ServiceStatus(),
 )
 
 class AccountsViewModel(application: Application) : AndroidViewModel(application) {
+    private val app = application
     private val repository = AccountRepository(application)
     private val _state = MutableStateFlow(AccountsUiState())
     val state: StateFlow<AccountsUiState> = _state.asStateFlow()
 
     init {
-        refresh()
-    }
-
-    fun refresh() {
+        observeService()
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
             try {
                 val accounts = withContext(Dispatchers.IO) { repository.listAccounts() }
-                _state.update { it.copy(loading = false, busy = false, accounts = accounts) }
+                _state.update { it.copy(loading = false, accounts = accounts) }
+                startServiceIfStopped(accounts)
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(loading = false, busy = false, error = error.safeMessage())
+                    it.copy(loading = false, error = error.safeMessage())
                 }
             }
         }
+    }
+
+    fun refresh() {
+        viewModelScope.launch { refreshAccounts(showLoading = true) }
     }
 
     fun addAccount(displayName: String) {
@@ -51,9 +59,45 @@ class AccountsViewModel(application: Application) : AndroidViewModel(application
         mutate { repository.switchAccount(accountId) }
     }
 
-
     fun removeAccount(accountId: String) {
-        mutate { repository.removeAccount(accountId) }
+        mutate { AppSession.removeAccount(app, accountId) }
+    }
+
+    fun startService() {
+        ServiceController.start(app)
+    }
+
+    fun stopService() {
+        ServiceController.stop(app)
+    }
+
+    private fun observeService() {
+        viewModelScope.launch {
+            ServiceController.status.collect { status ->
+                _state.update { it.copy(serviceStatus = status) }
+            }
+        }
+        viewModelScope.launch {
+            ServiceController.events.collect {
+                if (!_state.value.busy) {
+                    refreshAccounts(showLoading = false)
+                }
+            }
+        }
+    }
+
+    private suspend fun refreshAccounts(showLoading: Boolean) {
+        if (showLoading) {
+            _state.update { it.copy(loading = true, error = null) }
+        }
+        try {
+            val accounts = withContext(Dispatchers.IO) { repository.listAccounts() }
+            _state.update { it.copy(loading = false, accounts = accounts) }
+        } catch (error: Exception) {
+            _state.update {
+                it.copy(loading = false, busy = false, error = error.safeMessage())
+            }
+        }
     }
 
     private fun mutate(action: () -> Unit) {
@@ -68,11 +112,20 @@ class AccountsViewModel(application: Application) : AndroidViewModel(application
                 _state.update {
                     it.copy(loading = false, busy = false, accounts = accounts)
                 }
+                startServiceIfStopped(accounts)
             } catch (error: Exception) {
                 _state.update {
                     it.copy(busy = false, error = error.safeMessage())
                 }
             }
+        }
+    }
+
+    private fun startServiceIfStopped(accounts: List<AccountSummary>) {
+        if (accounts.isNotEmpty() &&
+            ServiceController.status.value.state == ServiceState.STOPPED
+        ) {
+            ServiceController.start(app)
         }
     }
 }

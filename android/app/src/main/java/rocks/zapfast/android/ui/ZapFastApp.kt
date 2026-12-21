@@ -42,7 +42,11 @@ private enum class AppTab(val labelRes: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ZapFastApp(viewModel: AccountsViewModel) {
+fun ZapFastApp(
+    viewModel: AccountsViewModel,
+    notificationPermissionGranted: Boolean,
+    onRequestNotificationPermission: () -> Unit,
+) {
     val state by viewModel.state.collectAsState()
     val activeAccount = state.accounts.firstOrNull { it.active }
     var tabName by rememberSaveable { mutableStateOf(AppTab.Chats.name) }
@@ -129,7 +133,14 @@ fun ZapFastApp(viewModel: AccountsViewModel) {
                         onRemove = viewModel::removeAccount,
                         onRefresh = viewModel::refresh,
                     )
-                    AppTab.Settings -> SettingsScreen()
+                    AppTab.Settings -> SettingsScreen(
+                        serviceStatus = state.serviceStatus,
+                        hasAccounts = state.accounts.isNotEmpty(),
+                        notificationPermissionGranted = notificationPermissionGranted,
+                        onStartService = viewModel::startService,
+                        onStopService = viewModel::stopService,
+                        onRequestNotificationPermission = onRequestNotificationPermission,
+                    )
                 }
             }
         }

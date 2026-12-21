@@ -46,4 +46,19 @@
     <string name="settings_gb_view_once">View-once preview</string>
     <string name="settings_gb_hd_status">Uncompressed HD status upload</string>
     <string name="settings_coming_soon">Coming soon</string>
+    <string name="service_title">Background service</string>
+    <string name="service_status_stopped">Stopped</string>
+    <string name="service_status_starting">Starting…</string>
+    <string name="service_status_running">Running · %1$d accounts · %2$d connected</string>
+    <string name="service_status_error">Failed to start service</string>
+    <string name="service_start">Start service</string>
+    <string name="service_stop">Stop service</string>
+    <string name="service_notifications_granted">Notification permission granted.</string>
+    <string name="service_notifications_denied">Notification permission not granted. The service runs without its notification.</string>
+    <string name="service_allow_notifications">Allow notifications</string>
+    <string name="service_channel_name">ZapFast service</string>
+    <string name="service_channel_description">Keeps accounts connected in the background</string>
+    <string name="service_notification_title">ZapFast is running</string>
+    <string name="service_notification_starting">Preparing accounts…</string>
+    <string name="service_notification_accounts">Accounts: %1$d · Connected: %2$d</string>
 </resources>
