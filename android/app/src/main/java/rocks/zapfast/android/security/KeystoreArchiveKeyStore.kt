@@ -57,6 +57,34 @@ class KeystoreArchiveKeyStore(context: Context) {
         }
     }
 
+    /**
+     * Returns the 32-byte key that protects the encrypted account registry.
+     * It uses its own Keystore alias and never falls back to plaintext.
+     */
+    fun keyForRegistry(): ByteArray = keyForAccount(REGISTRY_ID)
+
+    /**
+     * Deletes the wrapped archive key and its Keystore wrapping key for
+     * [accountId]. Call only after the account archive and folders are gone.
+     */
+    fun deleteKeyForAccount(accountId: String) {
+        require(accountId.isNotBlank()) { "Account id must not be blank" }
+        val alias = accountAlias(accountId)
+        val preferenceKey = wrappedKeyPreferenceKey(alias)
+        if (preferences.contains(preferenceKey) &&
+            !preferences.edit().remove(preferenceKey).commit()
+        ) {
+            throw IllegalStateException("Could not delete the wrapped archive key")
+        }
+        try {
+            if (keyStore.containsAlias(alias)) {
+                keyStore.deleteEntry(alias)
+            }
+        } catch (error: Exception) {
+            throw IllegalStateException("Could not delete the Android Keystore wrapping key", error)
+        }
+    }
+
     private fun accountAlias(accountId: String): String {
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(accountId.toByteArray(Charsets.UTF_8))
@@ -146,6 +174,7 @@ class KeystoreArchiveKeyStore(context: Context) {
     private companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val PREFERENCES_NAME = "zapfast.archive_keys"
+        const val REGISTRY_ID = "registry"
         const val KEY_ALIAS_PREFIX = "zapfast-archive-"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val WRAPPING_KEY_BITS = 256
