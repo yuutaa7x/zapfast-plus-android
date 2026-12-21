@@ -25,8 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import rocks.zapfast.android.R
 import rocks.zapfast.android.rust.AccountSessionState
@@ -246,21 +248,30 @@ private fun AccountCard(
                 }
             }
             pairing?.qr?.modules?.let { modules ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    modules.forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            row.forEach { dark ->
-                                androidx.compose.foundation.layout.Box(
-                                    modifier = Modifier
-                                        .size(6.dp)
-                                        .background(if (dark) Color.Black else Color.White),
+                val moduleCount = modules.size.coerceAtLeast(1)
+                val qrSize = (6.dp * moduleCount).coerceAtMost(192.dp)
+                Canvas(modifier = Modifier.size(qrSize)) {
+                    val cell = size.width / moduleCount
+                    modules.forEachIndexed { rowIndex, row ->
+                        row.forEachIndexed { columnIndex, dark ->
+                            if (dark) {
+                                drawRect(
+                                    color = Color.Black,
+                                    topLeft = Offset(columnIndex * cell, rowIndex * cell),
+                                    size = Size(cell, cell),
+                                )
+                            } else {
+                                drawRect(
+                                    color = Color.White,
+                                    topLeft = Offset(columnIndex * cell, rowIndex * cell),
+                                    size = Size(cell, cell),
                                 )
                             }
                         }
                     }
-                    pairing.pairCode?.let { code ->
-                        Text(text = code, style = MaterialTheme.typography.bodySmall)
-                    }
+                }
+                pairing.pairCode?.let { code ->
+                    Text(text = code, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

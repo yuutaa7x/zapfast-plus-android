@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -94,11 +93,11 @@ fun ChatDetailScreen(
             text = chat?.name ?: stringResource(R.string.chat_detail_title),
             style = MaterialTheme.typography.headlineSmall,
         )
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+        LazyColumn(
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            messages.forEach { message ->
+            items(messages, key = { it.id }) { message ->
                 Text(
                     text = (if (message.fromMe) "You" else message.senderName ?: message.sender) +
                         ": " + message.text,
@@ -106,7 +105,9 @@ fun ChatDetailScreen(
                 )
             }
             if (messages.isEmpty()) {
-                Text(text = stringResource(R.string.chat_detail_placeholder), style = MaterialTheme.typography.bodyMedium)
+                item {
+                    Text(text = stringResource(R.string.chat_detail_placeholder), style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }

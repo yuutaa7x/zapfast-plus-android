@@ -23,14 +23,15 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import rocks.zapfast.android.MainActivity
 import rocks.zapfast.android.R
-import java.io.File
 import rocks.zapfast.android.data.AccountRepository
 import rocks.zapfast.android.data.AppSession
+import rocks.zapfast.android.data.ChatRepository
 import rocks.zapfast.android.rust.archiveChats
 import rocks.zapfast.android.rust.AccountSessionState
 import rocks.zapfast.android.rust.SessionEvent
 import rocks.zapfast.android.rust.SessionEventKind
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.delay
 
 /**
  * Owns the session controller and every account backend while the app is in the
@@ -45,6 +46,7 @@ class ZapFastService : Service() {
     private var eventJob: Job? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var accountsRepository: AccountRepository? = null
+    private var refreshJob: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -66,6 +68,7 @@ class ZapFastService : Service() {
         destroyed.set(true)
         eventJob?.cancel()
         bootstrapJob?.cancel()
+        refreshJob?.cancel()
         unregisterNetworkCallback()
         scope.cancel()
         executor.shutdown()
@@ -119,10 +122,14 @@ class ZapFastService : Service() {
         }
         ServiceController.publishEvent(event)
         val accountsRepo = accountsRepository ?: return
-        try {
-            refreshStatus(accountsRepo)
-        } catch (_: Exception) {
-            Log.w(TAG, "Could not refresh service status")
+        refreshJob?.cancel()
+        refreshJob = scope.launch {
+            delay(400)
+            try {
+                refreshStatus(accountsRepo)
+            } catch (_: Exception) {
+                Log.w(TAG, "Could not refresh service status")
+            }
         }
     }
 
@@ -134,10 +141,10 @@ class ZapFastService : Service() {
             return
         }
         val connected = accounts.count { it.sessionState == AccountSessionState.CONNECTED }
+        val chatRepository = ChatRepository(applicationContext)
         val unread = accounts.sumOf { account ->
             try {
-                val path = File(applicationContext.filesDir, "state/accounts/${account.id}/archive.db").absolutePath
-                archiveChats(path).sumOf { it.unread.toInt() }
+                chatRepository.chats(account.id).sumOf { it.unread.toInt() }
             } catch (_: Exception) {
                 0
             }

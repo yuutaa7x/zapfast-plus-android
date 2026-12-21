@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rocks.zapfast.android.data.ChatRepository
@@ -29,6 +30,8 @@ class ChatsViewModel(application: Application) : AndroidViewModel(application) {
     val state: StateFlow<ChatsUiState> = _state.asStateFlow()
 
     private var activeAccountId: String? = null
+    private var loadChatsJob: Job? = null
+    private var loadMessagesJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -66,7 +69,8 @@ class ChatsViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun loadChats() {
         val accountId = activeAccountId ?: return
-        viewModelScope.launch {
+        loadChatsJob?.cancel()
+        loadChatsJob = viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
             try {
                 val chats = withContext(Dispatchers.IO) { repository.chats(accountId) }
@@ -81,7 +85,8 @@ class ChatsViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun loadMessages(chatId: String) {
         val accountId = activeAccountId ?: return
-        viewModelScope.launch {
+        loadMessagesJob?.cancel()
+        loadMessagesJob = viewModelScope.launch {
             try {
                 val messages = withContext(Dispatchers.IO) {
                     repository.messages(accountId, chatId)
