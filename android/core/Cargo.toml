@@ -397,7 +397,7 @@ desktop = [
   "dep:windows",
 ]
 # Android client: desktop crates and modules stay out.
-android = []
+android = ["dep:qrcode"]
 # Sample data, layout tests, and screenshots. Not used in release builds.
 demo = ["desktop"]
 

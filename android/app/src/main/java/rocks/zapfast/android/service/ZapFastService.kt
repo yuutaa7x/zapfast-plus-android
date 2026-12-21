@@ -23,8 +23,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import rocks.zapfast.android.MainActivity
 import rocks.zapfast.android.R
+import java.io.File
 import rocks.zapfast.android.data.AccountRepository
 import rocks.zapfast.android.data.AppSession
+import rocks.zapfast.android.rust.archiveChats
 import rocks.zapfast.android.rust.AccountSessionState
 import rocks.zapfast.android.rust.SessionEvent
 import rocks.zapfast.android.rust.SessionEventKind
@@ -51,7 +53,7 @@ class ZapFastService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val status = ServiceController.status.value
-        startForegroundNotification(status.accountCount, status.connectedCount, starting = true)
+        startForegroundNotification(status.accountCount, status.connectedCount, status.unreadCount, starting = true)
         if (bootstrapJob?.isActive != true) {
             bootstrapJob = scope.launch { bootstrap() }
         }
@@ -132,14 +134,23 @@ class ZapFastService : Service() {
             return
         }
         val connected = accounts.count { it.sessionState == AccountSessionState.CONNECTED }
+        val unread = accounts.sumOf { account ->
+            try {
+                val path = File(applicationContext.filesDir, "state/accounts/${account.id}/archive.db").absolutePath
+                archiveChats(path).sumOf { it.unread.toInt() }
+            } catch (_: Exception) {
+                0
+            }
+        }
         ServiceController.publishStatus(
             ServiceStatus(
                 state = ServiceState.RUNNING,
                 accountCount = accounts.size,
                 connectedCount = connected,
+                unreadCount = unread,
             ),
         )
-        updateNotification(accounts.size, connected)
+        updateNotification(accounts.size, connected, unread)
     }
 
     private fun shouldConnect(state: AccountSessionState): Boolean = when (state) {
@@ -199,9 +210,10 @@ class ZapFastService : Service() {
     private fun startForegroundNotification(
         accountCount: Int,
         connectedCount: Int,
+        unreadCount: Int,
         starting: Boolean,
     ) {
-        val notification = buildNotification(accountCount, connectedCount, starting)
+        val notification = buildNotification(accountCount, connectedCount, unreadCount, starting)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
                 NOTIFICATION_ID,
@@ -213,11 +225,11 @@ class ZapFastService : Service() {
         }
     }
 
-    private fun updateNotification(accountCount: Int, connectedCount: Int) {
+    private fun updateNotification(accountCount: Int, connectedCount: Int, unreadCount: Int) {
         try {
             getSystemService(NotificationManager::class.java)?.notify(
                 NOTIFICATION_ID,
-                buildNotification(accountCount, connectedCount, starting = false),
+                buildNotification(accountCount, connectedCount, unreadCount, starting = false),
             )
         } catch (_: Exception) {
             Log.w(TAG, "Could not update the service notification")
@@ -227,6 +239,7 @@ class ZapFastService : Service() {
     private fun buildNotification(
         accountCount: Int,
         connectedCount: Int,
+        unreadCount: Int,
         starting: Boolean,
     ): Notification {
         val contentIntent = PendingIntent.getActivity(
@@ -244,6 +257,7 @@ class ZapFastService : Service() {
                 R.string.service_notification_accounts,
                 accountCount,
                 connectedCount,
+                unreadCount,
             )
         }
         return Notification.Builder(this, CHANNEL_ID)

@@ -18,6 +18,7 @@ pub mod emoji;
 pub mod image;
 pub mod markup;
 pub mod opener;
+pub mod qr;
 pub mod session;
 pub mod waker;
 pub mod wallpaper;

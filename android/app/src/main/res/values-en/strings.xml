@@ -31,6 +31,8 @@
     <string name="accounts_state_disconnected">Disconnected</string>
     <string name="accounts_state_logged_out">Logged out</string>
     <string name="accounts_state_failed">Failed</string>
+    <string name="accounts_connect">Connect</string>
+    <string name="accounts_disconnect">Disconnect</string>
     <string name="chats_title">Chat list</string>
     <string name="chats_active_account">Active account: %1$s</string>
     <string name="chats_no_active">Select or add an account first.</string>
@@ -60,5 +62,5 @@
     <string name="service_channel_description">Keeps accounts connected in the background</string>
     <string name="service_notification_title">ZapFast is running</string>
     <string name="service_notification_starting">Preparing accounts…</string>
-    <string name="service_notification_accounts">Accounts: %1$d · Connected: %2$d</string>
+    <string name="service_notification_accounts">Accounts: %1$d · Connected: %2$d · Unread: %3$d</string>
 </resources>

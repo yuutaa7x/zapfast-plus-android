@@ -402,7 +402,7 @@ internal inline fun<T, reified E: Throwable> uniffiTraitInterfaceCallWithError(
         }
     }
 }
-// Initial value and increment amount for handles.
+// Initial value and increment amount for handles. 
 // These ensure that Kotlin-generated handles always have the lowest bit set
 private const val UNIFFI_HANDLEMAP_INITIAL = 1.toLong()
 private const val UNIFFI_HANDLEMAP_DELTA = 2.toLong()
@@ -412,7 +412,7 @@ private const val UNIFFI_HANDLEMAP_DELTA = 2.toLong()
 // This is used pass an opaque 64-bit handle representing a foreign object to the Rust code.
 internal class UniffiHandleMap<T: Any> {
     private val map = ConcurrentHashMap<Long, T>()
-    // Start
+    // Start 
     private val counter = java.util.concurrent.atomic.AtomicLong(UNIFFI_HANDLEMAP_INITIAL)
 
     val size: Int
@@ -764,6 +764,16 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_zapfast_android_checksum_func_accounts_list(
     ): Int
+    external fun uniffi_zapfast_android_checksum_func_archive_chats(
+    ): Int
+    external fun uniffi_zapfast_android_checksum_func_archive_key_for(
+    ): Int
+    external fun uniffi_zapfast_android_checksum_func_archive_key_register(
+    ): Int
+    external fun uniffi_zapfast_android_checksum_func_archive_key_remove(
+    ): Int
+    external fun uniffi_zapfast_android_checksum_func_archive_messages(
+    ): Int
     external fun uniffi_zapfast_android_checksum_func_archive_smoke_read(
     ): Int
     external fun uniffi_zapfast_android_checksum_func_archive_smoke_write(
@@ -789,68 +799,78 @@ internal object IntegrityCheckingUniffiLib {
     external fun ffi_zapfast_android_uniffi_contract_version(
     ): Int
 
-
+        
 }
 
 internal object UniffiLib {
-
+    
     // The Cleaner for the whole library
     internal val CLEANER: UniffiCleaner by lazy {
         UniffiCleaner.create()
     }
-
+    
 
     init {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "zapfast_android"))
         uniffiEnsureInitialized()
         uniffiCallbackInterfaceSessionEventListener.register(this)
-
+        
     }
 
     internal fun ensureInitialized() = Unit
-    external fun uniffi_zapfast_android_fn_clone_sessioncontroller(`handle`: Long,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_clone_sessioncontroller(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_zapfast_android_fn_free_sessioncontroller(`handle`: Long,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_free_sessioncontroller(`handle`: Long,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_zapfast_android_fn_constructor_sessioncontroller_new(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`listener`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_constructor_sessioncontroller_new(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`listener`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_zapfast_android_fn_method_sessioncontroller_connect(`ptr`: Long,`accountId`: RustBuffer.ByValue,`archiveKey`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_method_sessioncontroller_connect(`ptr`: Long,`accountId`: RustBuffer.ByValue,`archiveKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_zapfast_android_fn_method_sessioncontroller_disconnect(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_method_sessioncontroller_disconnect(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_zapfast_android_fn_method_sessioncontroller_events_drain(`ptr`: Long,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_method_sessioncontroller_events_drain(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_zapfast_android_fn_method_sessioncontroller_remove_account(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_method_sessioncontroller_remove_account(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_zapfast_android_fn_method_sessioncontroller_send_command(`ptr`: Long,`accountId`: RustBuffer.ByValue,`command`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_method_sessioncontroller_send_command(`ptr`: Long,`accountId`: RustBuffer.ByValue,`command`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_zapfast_android_fn_method_sessioncontroller_shutdown(`ptr`: Long,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_method_sessioncontroller_shutdown(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_zapfast_android_fn_init_callback_vtable_sessioneventlistener(`vtable`: UniffiVTableCallbackInterfaceSessionEventListener,
     ): Unit
-    external fun uniffi_zapfast_android_fn_func_account_add(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_account_add(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_zapfast_android_fn_func_account_remove(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_account_remove(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_zapfast_android_fn_func_account_set_session_state(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,`state`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_account_set_session_state(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,`state`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_zapfast_android_fn_func_account_switch(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_account_switch(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,`accountId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_zapfast_android_fn_func_accounts_list(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_accounts_list(`appRoot`: RustBuffer.ByValue,`registryKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_zapfast_android_fn_func_archive_smoke_read(`path`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_archive_chats(`path`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_zapfast_android_fn_func_archive_smoke_write(`path`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_archive_key_for(`path`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_zapfast_android_fn_func_health_check(uniffi_out_err: Pointer,
-    ): RustBuffer.ByValue
-    external fun ffi_zapfast_android_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer,
-    ): RustBuffer.ByValue
-    external fun ffi_zapfast_android_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer,
-    ): RustBuffer.ByValue
-    external fun ffi_zapfast_android_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_archive_key_register(`path`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun ffi_zapfast_android_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: Pointer,
+    external fun uniffi_zapfast_android_fn_func_archive_key_remove(`path`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_zapfast_android_fn_func_archive_messages(`path`: RustBuffer.ByValue,`chatId`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_zapfast_android_fn_func_archive_smoke_read(`path`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_zapfast_android_fn_func_archive_smoke_write(`path`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_zapfast_android_fn_func_health_check(uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun ffi_zapfast_android_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun ffi_zapfast_android_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun ffi_zapfast_android_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun ffi_zapfast_android_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_zapfast_android_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -858,7 +878,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_u8(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_u8(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_u8(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_zapfast_android_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -866,7 +886,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_i8(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_i8(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_i8(`handle`: Long,uniffi_out_err: Pointer, 
     ): Byte
     external fun ffi_zapfast_android_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -874,7 +894,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_u16(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_u16(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_u16(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_zapfast_android_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -882,7 +902,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_i16(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_i16(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_i16(`handle`: Long,uniffi_out_err: Pointer, 
     ): Short
     external fun ffi_zapfast_android_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -890,7 +910,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_u32(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_u32(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_u32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_zapfast_android_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -898,7 +918,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_i32(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_i32(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_i32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_zapfast_android_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -906,7 +926,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_u64(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_u64(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_u64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
     external fun ffi_zapfast_android_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -914,7 +934,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_i64(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_i64(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_i64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
     external fun ffi_zapfast_android_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -922,7 +942,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_f32(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_f32(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_f32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Float
     external fun ffi_zapfast_android_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -930,7 +950,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_f64(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_f64(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_f64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Double
     external fun ffi_zapfast_android_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -938,7 +958,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_rust_buffer(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_zapfast_android_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -946,10 +966,10 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_zapfast_android_rust_future_free_void(`handle`: Long,
     ): Unit
-    external fun ffi_zapfast_android_rust_future_complete_void(`handle`: Long,uniffi_out_err: Pointer,
+    external fun ffi_zapfast_android_rust_future_complete_void(`handle`: Long,uniffi_out_err: Pointer, 
     ): Unit
 
-
+        
 }
 
 private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
@@ -1035,7 +1055,7 @@ inline fun <T : Disposable?, R> T.use(block: (T) -> R) =
         }
     }
 
-/**
+/** 
  * Placeholder object used to signal that we're constructing an interface with a FFI handle.
  *
  * This is the first argument for interface constructors that input a raw handle. It exists is that
@@ -1046,7 +1066,7 @@ inline fun <T : Disposable?, R> T.use(block: (T) -> R) =
  * */
 object UniffiWithHandle
 
-/**
+/** 
  * Used to instantiate an interface without an actual pointer, for fakes in tests, mostly.
  *
  * @suppress
@@ -1146,6 +1166,29 @@ private class JavaLangRefCleanable(
     val cleanable: java.lang.ref.Cleaner.Cleanable
 ) : UniffiCleaner.Cleanable {
     override fun clean() = cleanable.clean()
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterUInt: FfiConverter<UInt, Int> {
+    override fun lift(value: Int): UInt {
+        return value.toUInt()
+    }
+
+    override fun read(buf: ByteBuffer): UInt {
+        return lift(buf.getInt())
+    }
+
+    override fun lower(value: UInt): Int {
+        return value.toInt()
+    }
+
+    override fun allocationSize(value: UInt) = 4UL
+
+    override fun write(value: UInt, buf: ByteBuffer) {
+        buf.putInt(value.toInt())
+    }
 }
 
 /**
@@ -1370,37 +1413,37 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
  * Multi-account session controller: one backend per connected account.
  */
 public interface SessionControllerInterface {
-
+    
     /**
      * Starts the backend of one account with its Keystore-unwrapped archive key.
      */
     fun `connect`(`accountId`: kotlin.String, `archiveKey`: kotlin.ByteArray)
-
+    
     /**
      * Stops the backend of one account and marks it disconnected.
      */
     fun `disconnect`(`accountId`: kotlin.String)
-
+    
     /**
      * Drains queued events when no listener is attached.
      */
     fun `eventsDrain`(): List<SessionEvent>
-
+    
     /**
      * Stops the account's backend, then removes its folders and registry row.
      */
     fun `removeAccount`(`accountId`: kotlin.String)
-
+    
     /**
      * Routes a command to one running account session.
      */
     fun `sendCommand`(`accountId`: kotlin.String, `command`: SessionCommand)
-
+    
     /**
      * Stops every backend and drops every registered archive key.
      */
     fun `shutdown`()
-
+    
     companion object
 }
 
@@ -1435,11 +1478,11 @@ open class SessionController: Disposable, AutoCloseable, SessionControllerInterf
      * Creates the controller and resets interrupted session states.
      */
     constructor(`appRoot`: kotlin.String, `registryKey`: kotlin.ByteArray, `listener`: SessionEventListener?) :
-        this(UniffiWithHandle,
+        this(UniffiWithHandle, 
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_constructor_sessioncontroller_new(
-
-
+    
+        
         FfiConverterString.lower(`appRoot`),
         FfiConverterByteArray.lower(`registryKey`),
         FfiConverterOptionalTypeSessionEventListener.lower(`listener`),_status)
@@ -1527,42 +1570,42 @@ open class SessionController: Disposable, AutoCloseable, SessionControllerInterf
         }
     }
 
-
+    
     /**
      * Starts the backend of one account with its Keystore-unwrapped archive key.
      */
     @Throws(BridgeException::class)override fun `connect`(`accountId`: kotlin.String, `archiveKey`: kotlin.ByteArray)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_method_sessioncontroller_connect(
         it,
-
+        
         FfiConverterString.lower(`accountId`),
         FfiConverterByteArray.lower(`archiveKey`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Stops the backend of one account and marks it disconnected.
      */
     @Throws(BridgeException::class)override fun `disconnect`(`accountId`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_method_sessioncontroller_disconnect(
         it,
-
+        
         FfiConverterString.lower(`accountId`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Drains queued events when no listener is attached.
      */override fun `eventsDrain`(): List<SessionEvent> {
@@ -1576,48 +1619,48 @@ open class SessionController: Disposable, AutoCloseable, SessionControllerInterf
     }
     )
     }
+    
 
-
-
+    
     /**
      * Stops the account's backend, then removes its folders and registry row.
      */
     @Throws(BridgeException::class)override fun `removeAccount`(`accountId`: kotlin.String)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_method_sessioncontroller_remove_account(
         it,
-
+        
         FfiConverterString.lower(`accountId`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Routes a command to one running account session.
      */
     @Throws(BridgeException::class)override fun `sendCommand`(`accountId`: kotlin.String, `command`: SessionCommand)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_method_sessioncontroller_send_command(
         it,
-
+        
         FfiConverterString.lower(`accountId`),
         FfiConverterTypeSessionCommand.lower(`command`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Stops every backend and drops every registered archive key.
      */override fun `shutdown`()
-        =
+        = 
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_zapfast_android_fn_method_sessioncontroller_shutdown(
@@ -1625,21 +1668,21 @@ open class SessionController: Disposable, AutoCloseable, SessionControllerInterf
         _status)
 }
     }
+    
+    
+
+    
+
+    
 
 
-
-
-
-
-
-
-
-
+    
+    
     /**
      * @suppress
      */
     companion object
-
+    
 }
 
 
@@ -1673,23 +1716,23 @@ public object FfiConverterTypeSessionController: FfiConverter<SessionController,
  */
 data class AccountSummary (
     var `id`: kotlin.String
-    ,
+    , 
     var `displayName`: kotlin.String
-    ,
+    , 
     var `createdAt`: kotlin.Long
-    ,
+    , 
     var `lastUsedAt`: kotlin.Long
-    ,
+    , 
     var `sessionState`: AccountSessionState
-    ,
+    , 
     var `active`: kotlin.Boolean
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -1730,19 +1773,258 @@ public object FfiConverterTypeAccountSummary: FfiConverterRustBuffer<AccountSumm
 
 
 /**
+ * Summary of one chat for Android lists.
+ */
+data class ChatSummary (
+    var `id`: kotlin.String
+    , 
+    var `name`: kotlin.String
+    , 
+    var `kind`: kotlin.String
+    , 
+    var `lastActivity`: kotlin.Long
+    , 
+    var `unread`: kotlin.UInt
+    , 
+    var `markedUnread`: kotlin.Boolean
+    , 
+    var `archived`: kotlin.Boolean
+    , 
+    var `pinned`: kotlin.Boolean
+    , 
+    var `lastMessage`: kotlin.String?
+    , 
+    var `lastFromMe`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChatSummary: FfiConverterRustBuffer<ChatSummary> {
+    override fun read(buf: ByteBuffer): ChatSummary {
+        return ChatSummary(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChatSummary) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterLong.allocationSize(value.`lastActivity`) +
+            FfiConverterUInt.allocationSize(value.`unread`) +
+            FfiConverterBoolean.allocationSize(value.`markedUnread`) +
+            FfiConverterBoolean.allocationSize(value.`archived`) +
+            FfiConverterBoolean.allocationSize(value.`pinned`) +
+            FfiConverterOptionalString.allocationSize(value.`lastMessage`) +
+            FfiConverterBoolean.allocationSize(value.`lastFromMe`)
+    )
+
+    override fun write(value: ChatSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterLong.write(value.`lastActivity`, buf)
+            FfiConverterUInt.write(value.`unread`, buf)
+            FfiConverterBoolean.write(value.`markedUnread`, buf)
+            FfiConverterBoolean.write(value.`archived`, buf)
+            FfiConverterBoolean.write(value.`pinned`, buf)
+            FfiConverterOptionalString.write(value.`lastMessage`, buf)
+            FfiConverterBoolean.write(value.`lastFromMe`, buf)
+    }
+}
+
+
+
+/**
+ * One message for Android detail screens.
+ */
+data class MessageView (
+    var `id`: kotlin.String
+    , 
+    var `chatId`: kotlin.String
+    , 
+    var `sender`: kotlin.String
+    , 
+    var `senderName`: kotlin.String?
+    , 
+    var `fromMe`: kotlin.Boolean
+    , 
+    var `timestamp`: kotlin.Long
+    , 
+    var `text`: kotlin.String
+    , 
+    var `status`: kotlin.String
+    , 
+    var `edited`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMessageView: FfiConverterRustBuffer<MessageView> {
+    override fun read(buf: ByteBuffer): MessageView {
+        return MessageView(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MessageView) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`chatId`) +
+            FfiConverterString.allocationSize(value.`sender`) +
+            FfiConverterOptionalString.allocationSize(value.`senderName`) +
+            FfiConverterBoolean.allocationSize(value.`fromMe`) +
+            FfiConverterLong.allocationSize(value.`timestamp`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterBoolean.allocationSize(value.`edited`)
+    )
+
+    override fun write(value: MessageView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`chatId`, buf)
+            FfiConverterString.write(value.`sender`, buf)
+            FfiConverterOptionalString.write(value.`senderName`, buf)
+            FfiConverterBoolean.write(value.`fromMe`, buf)
+            FfiConverterLong.write(value.`timestamp`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterBoolean.write(value.`edited`, buf)
+    }
+}
+
+
+
+/**
+ * Pairing data exposed to Android.
+ */
+data class PairingView (
+    var `qr`: QrCode?
+    , 
+    var `pairCode`: kotlin.String?
+    , 
+    var `pairingPhone`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePairingView: FfiConverterRustBuffer<PairingView> {
+    override fun read(buf: ByteBuffer): PairingView {
+        return PairingView(
+            FfiConverterOptionalTypeQrCode.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PairingView) = (
+            FfiConverterOptionalTypeQrCode.allocationSize(value.`qr`) +
+            FfiConverterOptionalString.allocationSize(value.`pairCode`) +
+            FfiConverterOptionalString.allocationSize(value.`pairingPhone`)
+    )
+
+    override fun write(value: PairingView, buf: ByteBuffer) {
+            FfiConverterOptionalTypeQrCode.write(value.`qr`, buf)
+            FfiConverterOptionalString.write(value.`pairCode`, buf)
+            FfiConverterOptionalString.write(value.`pairingPhone`, buf)
+    }
+}
+
+
+
+/**
+ * Matrix of dark modules for a pairing QR code.
+ */
+data class QrCode (
+    var `modules`: List<List<kotlin.Boolean>>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeQrCode: FfiConverterRustBuffer<QrCode> {
+    override fun read(buf: ByteBuffer): QrCode {
+        return QrCode(
+            FfiConverterSequenceSequenceBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: QrCode) = (
+            FfiConverterSequenceSequenceBoolean.allocationSize(value.`modules`)
+    )
+
+    override fun write(value: QrCode, buf: ByteBuffer) {
+            FfiConverterSequenceSequenceBoolean.write(value.`modules`, buf)
+    }
+}
+
+
+
+/**
  * One command for one account session.
  */
 data class SessionCommand (
     var `kind`: SessionCommandKind
-    ,
+    , 
     var `phone`: kotlin.String?
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -1775,17 +2057,19 @@ public object FfiConverterTypeSessionCommand: FfiConverterRustBuffer<SessionComm
  */
 data class SessionEvent (
     var `accountId`: kotlin.String
-    ,
+    , 
     var `kind`: SessionEventKind
-    ,
+    , 
     var `state`: AccountSessionState?
-
+    , 
+    var `pairing`: PairingView?
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -1798,19 +2082,22 @@ public object FfiConverterTypeSessionEvent: FfiConverterRustBuffer<SessionEvent>
             FfiConverterString.read(buf),
             FfiConverterTypeSessionEventKind.read(buf),
             FfiConverterOptionalTypeAccountSessionState.read(buf),
+            FfiConverterOptionalTypePairingView.read(buf),
         )
     }
 
     override fun allocationSize(value: SessionEvent) = (
             FfiConverterString.allocationSize(value.`accountId`) +
             FfiConverterTypeSessionEventKind.allocationSize(value.`kind`) +
-            FfiConverterOptionalTypeAccountSessionState.allocationSize(value.`state`)
+            FfiConverterOptionalTypeAccountSessionState.allocationSize(value.`state`) +
+            FfiConverterOptionalTypePairingView.allocationSize(value.`pairing`)
     )
 
     override fun write(value: SessionEvent, buf: ByteBuffer) {
             FfiConverterString.write(value.`accountId`, buf)
             FfiConverterTypeSessionEventKind.write(value.`kind`, buf)
             FfiConverterOptionalTypeAccountSessionState.write(value.`state`, buf)
+            FfiConverterOptionalTypePairingView.write(value.`pairing`, buf)
     }
 }
 
@@ -1821,7 +2108,7 @@ public object FfiConverterTypeSessionEvent: FfiConverterRustBuffer<SessionEvent>
  */
 
 enum class AccountSessionState {
-
+    
     UNPAIRED,
     PAIRING,
     LINKED,
@@ -1831,7 +2118,7 @@ enum class AccountSessionState {
     LOGGED_OUT,
     FAILED;
 
-
+    
 
 
     companion object
@@ -1862,40 +2149,40 @@ public object FfiConverterTypeAccountSessionState: FfiConverterRustBuffer<Accoun
 
 
 sealed class BridgeException: kotlin.Exception() {
-
+    
     class Archive(
-
+        
         val `reason`: kotlin.String
         ) : BridgeException() {
         override val message
             get() = "reason=${ `reason` }"
     }
-
+    
     class Registry(
-
+        
         val `reason`: kotlin.String
         ) : BridgeException() {
         override val message
             get() = "reason=${ `reason` }"
     }
-
+    
     class Session(
-
+        
         val `reason`: kotlin.String
         ) : BridgeException() {
         override val message
             get() = "reason=${ `reason` }"
     }
+    
 
-
-
+    
 
 
     companion object ErrorHandler : UniffiRustCallStatusErrorHandler<BridgeException> {
         override fun lift(error_buf: RustBuffer.ByValue): BridgeException = FfiConverterTypeBridgeError.lift(error_buf)
     }
 
-
+    
 }
 
 /**
@@ -1903,7 +2190,7 @@ sealed class BridgeException: kotlin.Exception() {
  */
 public object FfiConverterTypeBridgeError : FfiConverterRustBuffer<BridgeException> {
     override fun read(buf: ByteBuffer): BridgeException {
-
+        
 
         return when(buf.getInt()) {
             1 -> BridgeException.Archive(
@@ -1968,12 +2255,12 @@ public object FfiConverterTypeBridgeError : FfiConverterRustBuffer<BridgeExcepti
  */
 
 enum class SessionCommandKind {
-
+    
     RECONNECT,
     UNLINK,
     PAIR_WITH_PHONE;
 
-
+    
 
 
     companion object
@@ -2006,11 +2293,18 @@ public object FfiConverterTypeSessionCommandKind: FfiConverterRustBuffer<Session
  */
 
 enum class SessionEventKind {
-
+    
     LINK_CHANGED,
-    ACCOUNT_REMOVED;
+    ACCOUNT_REMOVED,
+    CHATS,
+    CHAT_UPDATED,
+    MESSAGES,
+    INCOMING,
+    MESSAGE_UPDATED,
+    CHAT_REMOVED,
+    CHAT_CLEARED;
 
-
+    
 
 
     companion object
@@ -2044,9 +2338,9 @@ public object FfiConverterTypeSessionEventKind: FfiConverterRustBuffer<SessionEv
  * Kotlin callback that receives session events and turns them into a Flow.
  */
 public interface SessionEventListener {
-
+    
     fun `onEvent`(`event`: SessionEvent)
-
+    
     companion object
 }
 
@@ -2137,6 +2431,70 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypePairingView: FfiConverterRustBuffer<PairingView?> {
+    override fun read(buf: ByteBuffer): PairingView? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypePairingView.read(buf)
+    }
+
+    override fun allocationSize(value: PairingView?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypePairingView.allocationSize(value)
+        }
+    }
+
+    override fun write(value: PairingView?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypePairingView.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeQrCode: FfiConverterRustBuffer<QrCode?> {
+    override fun read(buf: ByteBuffer): QrCode? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeQrCode.read(buf)
+    }
+
+    override fun allocationSize(value: QrCode?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeQrCode.allocationSize(value)
+        }
+    }
+
+    override fun write(value: QrCode?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeQrCode.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeAccountSessionState: FfiConverterRustBuffer<AccountSessionState?> {
     override fun read(buf: ByteBuffer): AccountSessionState? {
         if (buf.get().toInt() == 0) {
@@ -2201,6 +2559,34 @@ public object FfiConverterOptionalTypeSessionEventListener: FfiConverterRustBuff
 /**
  * @suppress
  */
+public object FfiConverterSequenceBoolean: FfiConverterRustBuffer<List<kotlin.Boolean>> {
+    override fun read(buf: ByteBuffer): List<kotlin.Boolean> {
+        val len = buf.getInt()
+        return List<kotlin.Boolean>(len) {
+            FfiConverterBoolean.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.Boolean>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterBoolean.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.Boolean>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterBoolean.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeAccountSummary: FfiConverterRustBuffer<List<AccountSummary>> {
     override fun read(buf: ByteBuffer): List<AccountSummary> {
         val len = buf.getInt()
@@ -2219,6 +2605,62 @@ public object FfiConverterSequenceTypeAccountSummary: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAccountSummary.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeChatSummary: FfiConverterRustBuffer<List<ChatSummary>> {
+    override fun read(buf: ByteBuffer): List<ChatSummary> {
+        val len = buf.getInt()
+        return List<ChatSummary>(len) {
+            FfiConverterTypeChatSummary.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ChatSummary>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeChatSummary.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ChatSummary>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeChatSummary.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMessageView: FfiConverterRustBuffer<List<MessageView>> {
+    override fun read(buf: ByteBuffer): List<MessageView> {
+        val len = buf.getInt()
+        return List<MessageView>(len) {
+            FfiConverterTypeMessageView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MessageView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMessageView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MessageView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMessageView.write(it, buf)
         }
     }
 }
@@ -2250,6 +2692,34 @@ public object FfiConverterSequenceTypeSessionEvent: FfiConverterRustBuffer<List<
         }
     }
 }
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceSequenceBoolean: FfiConverterRustBuffer<List<List<kotlin.Boolean>>> {
+    override fun read(buf: ByteBuffer): List<List<kotlin.Boolean>> {
+        val len = buf.getInt()
+        return List<List<kotlin.Boolean>>(len) {
+            FfiConverterSequenceBoolean.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<List<kotlin.Boolean>>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterSequenceBoolean.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<List<kotlin.Boolean>>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterSequenceBoolean.write(it, buf)
+        }
+    }
+}
         /**
          * Adds an account, creates its isolated folders, and makes it active.
          */
@@ -2257,32 +2727,32 @@ public object FfiConverterSequenceTypeSessionEvent: FfiConverterRustBuffer<List<
             return FfiConverterTypeAccountSummary.lift(
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_func_account_add(
-
-
+    
+        
         FfiConverterString.lower(`appRoot`),
         FfiConverterByteArray.lower(`registryKey`),
         FfiConverterString.lower(`displayName`),_status)
 }
     )
     }
-
+    
 
         /**
          * Removes an account's folders and registry entry. The caller deletes the
          * Keystore key only after this returns `Ok`.
          */
     @Throws(BridgeException::class) fun `accountRemove`(`appRoot`: kotlin.String, `registryKey`: kotlin.ByteArray, `accountId`: kotlin.String)
-        =
+        = 
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_func_account_remove(
-
-
+    
+        
         FfiConverterString.lower(`appRoot`),
         FfiConverterByteArray.lower(`registryKey`),
         FfiConverterString.lower(`accountId`),_status)
 }
-
-
+    
+    
 
         /**
          * Saves the pairing/login state of an account.
@@ -2291,8 +2761,8 @@ public object FfiConverterSequenceTypeSessionEvent: FfiConverterRustBuffer<List<
             return FfiConverterTypeAccountSummary.lift(
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_func_account_set_session_state(
-
-
+    
+        
         FfiConverterString.lower(`appRoot`),
         FfiConverterByteArray.lower(`registryKey`),
         FfiConverterString.lower(`accountId`),
@@ -2300,7 +2770,7 @@ public object FfiConverterSequenceTypeSessionEvent: FfiConverterRustBuffer<List<
 }
     )
     }
-
+    
 
         /**
          * Makes an existing account the active one.
@@ -2309,15 +2779,15 @@ public object FfiConverterSequenceTypeSessionEvent: FfiConverterRustBuffer<List<
             return FfiConverterTypeAccountSummary.lift(
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_func_account_switch(
-
-
+    
+        
         FfiConverterString.lower(`appRoot`),
         FfiConverterByteArray.lower(`registryKey`),
         FfiConverterString.lower(`accountId`),_status)
 }
     )
     }
-
+    
 
         /**
          * Lists every account in the encrypted registry.
@@ -2326,14 +2796,89 @@ public object FfiConverterSequenceTypeSessionEvent: FfiConverterRustBuffer<List<
             return FfiConverterSequenceTypeAccountSummary.lift(
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_func_accounts_list(
-
-
+    
+        
         FfiConverterString.lower(`appRoot`),
         FfiConverterByteArray.lower(`registryKey`),_status)
 }
     )
     }
+    
 
+        /**
+         * Opens an encrypted archive and returns its chats.
+         */
+    @Throws(BridgeException::class) fun `archiveChats`(`path`: kotlin.String): List<ChatSummary> {
+            return FfiConverterSequenceTypeChatSummary.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_archive_chats(
+    
+        
+        FfiConverterString.lower(`path`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Returns the registered archive key for a path.
+         */
+    @Throws(BridgeException::class) fun `archiveKeyFor`(`path`: kotlin.String): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_archive_key_for(
+    
+        
+        FfiConverterString.lower(`path`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Registers a 32-byte archive key in the mobile key store.
+         */
+    @Throws(BridgeException::class) fun `archiveKeyRegister`(`path`: kotlin.String, `key`: kotlin.ByteArray)
+        = 
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_archive_key_register(
+    
+        
+        FfiConverterString.lower(`path`),
+        FfiConverterByteArray.lower(`key`),_status)
+}
+    
+    
+
+        /**
+         * Removes a registered archive key.
+         */ fun `archiveKeyRemove`(`path`: kotlin.String)
+        = 
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_archive_key_remove(
+    
+        
+        FfiConverterString.lower(`path`),_status)
+}
+    
+    
+
+        /**
+         * Opens an encrypted archive and returns recent messages for one chat.
+         */
+    @Throws(BridgeException::class) fun `archiveMessages`(`path`: kotlin.String, `chatId`: kotlin.String, `limit`: kotlin.UInt): List<MessageView> {
+            return FfiConverterSequenceTypeMessageView.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_zapfast_android_fn_func_archive_messages(
+    
+        
+        FfiConverterString.lower(`path`),
+        FfiConverterString.lower(`chatId`),
+        FfiConverterUInt.lower(`limit`),_status)
+}
+    )
+    }
+    
 
         /**
          * Opens a smoke archive with a 32-byte key and reads the test row.
@@ -2343,14 +2888,14 @@ public object FfiConverterSequenceTypeSessionEvent: FfiConverterRustBuffer<List<
             return FfiConverterString.lift(
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_func_archive_smoke_read(
-
-
+    
+        
         FfiConverterString.lower(`path`),
         FfiConverterByteArray.lower(`key`),_status)
 }
     )
     }
-
+    
 
         /**
          * Creates or opens an encrypted smoke archive with a 32-byte key, writes one row,
@@ -2360,23 +2905,23 @@ public object FfiConverterSequenceTypeSessionEvent: FfiConverterRustBuffer<List<
             return FfiConverterString.lift(
     uniffiRustCallWithError(BridgeException) { _status ->
     UniffiLib.uniffi_zapfast_android_fn_func_archive_smoke_write(
-
-
+    
+        
         FfiConverterString.lower(`path`),
         FfiConverterByteArray.lower(`key`),_status)
 }
     )
     }
-
+    
  fun `healthCheck`(): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_zapfast_android_fn_func_health_check(
-
+    
         _status)
 }
     )
     }
-
+    
 
 

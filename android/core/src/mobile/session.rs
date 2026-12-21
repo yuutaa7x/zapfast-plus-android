@@ -24,6 +24,27 @@ use super::archive_keys;
 pub enum SessionEventKind {
     LinkChanged,
     AccountRemoved,
+    Chats,
+    ChatUpdated,
+    Messages,
+    Incoming,
+    MessageUpdated,
+    ChatRemoved,
+    ChatCleared,
+}
+
+/// Matrix of dark modules for a pairing QR code.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QrCode {
+    pub modules: Vec<Vec<bool>>,
+}
+
+/// Pairing data exposed to the Android UI.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PairingView {
+    pub qr: Option<QrCode>,
+    pub pair_code: Option<String>,
+    pub pairing_phone: Option<String>,
 }
 
 /// Neutral session event that always identifies its account.
@@ -32,6 +53,7 @@ pub struct SessionEvent {
     pub account_id: String,
     pub kind: SessionEventKind,
     pub state: Option<SessionState>,
+    pub pairing: Option<PairingView>,
 }
 
 /// Commands the bridge may send to one account session.
@@ -100,6 +122,24 @@ pub fn session_state_for_link(status: &LinkStatus) -> SessionState {
     }
 }
 
+/// Extracts pairing data from a link status.
+pub fn pairing_for_link(status: &LinkStatus) -> Option<PairingView> {
+    match status {
+        LinkStatus::Unlinked {
+            qr,
+            pair_code,
+            pairing_phone,
+        } => Some(PairingView {
+            qr: qr
+                .as_deref()
+                .and_then(|text| super::qr::modules(text).map(|modules| QrCode { modules })),
+            pair_code: pair_code.clone(),
+            pairing_phone: pairing_phone.clone(),
+        }),
+        _ => None,
+    }
+}
+
 fn deliver(listener: Option<Arc<dyn SessionListener>>, events: Vec<SessionEvent>) {
     if let Some(listener) = listener {
         for event in events {
@@ -137,6 +177,7 @@ fn drain_shared(shared: &Arc<Mutex<Shared>>) {
                 match event {
                     Event::Link(status) => {
                         let state = session_state_for_link(&status);
+                        let pairing = pairing_for_link(&status);
                         if let Err(error) = account_registry::set_session_state(
                             &guard.root,
                             guard.registry_key.as_ref(),
@@ -149,12 +190,56 @@ fn drain_shared(shared: &Arc<Mutex<Shared>>) {
                             account_id: id.clone(),
                             kind: SessionEventKind::LinkChanged,
                             state: Some(state),
+                            pairing,
                         });
                     }
                     Event::AccountRemoved => events.push(SessionEvent {
                         account_id: id.clone(),
                         kind: SessionEventKind::AccountRemoved,
                         state: None,
+                        pairing: None,
+                    }),
+                    Event::Chats(_) => events.push(SessionEvent {
+                        account_id: id.clone(),
+                        kind: SessionEventKind::Chats,
+                        state: None,
+                        pairing: None,
+                    }),
+                    Event::ChatUpdated(_) => events.push(SessionEvent {
+                        account_id: id.clone(),
+                        kind: SessionEventKind::ChatUpdated,
+                        state: None,
+                        pairing: None,
+                    }),
+                    Event::Messages { .. } => events.push(SessionEvent {
+                        account_id: id.clone(),
+                        kind: SessionEventKind::Messages,
+                        state: None,
+                        pairing: None,
+                    }),
+                    Event::Incoming { .. } => events.push(SessionEvent {
+                        account_id: id.clone(),
+                        kind: SessionEventKind::Incoming,
+                        state: None,
+                        pairing: None,
+                    }),
+                    Event::MessageUpdated(_) => events.push(SessionEvent {
+                        account_id: id.clone(),
+                        kind: SessionEventKind::MessageUpdated,
+                        state: None,
+                        pairing: None,
+                    }),
+                    Event::ChatRemoved { .. } => events.push(SessionEvent {
+                        account_id: id.clone(),
+                        kind: SessionEventKind::ChatRemoved,
+                        state: None,
+                        pairing: None,
+                    }),
+                    Event::ChatCleared { .. } => events.push(SessionEvent {
+                        account_id: id.clone(),
+                        kind: SessionEventKind::ChatCleared,
+                        state: None,
+                        pairing: None,
                     }),
                     _ => {}
                 }
@@ -299,6 +384,7 @@ impl SessionController {
                 account_id: id.0.clone(),
                 kind: SessionEventKind::LinkChanged,
                 state: Some(SessionState::Connecting),
+                pairing: None,
             }],
         );
         if let Some(startup) = startup {
@@ -350,6 +436,7 @@ impl SessionController {
                 account_id: id.0.clone(),
                 kind: SessionEventKind::LinkChanged,
                 state: Some(state),
+                pairing: None,
             }],
         );
         Ok(())
@@ -390,6 +477,7 @@ impl SessionController {
                 account_id: id.0.clone(),
                 kind: SessionEventKind::AccountRemoved,
                 state: None,
+                pairing: None,
             }],
         );
         Ok(())

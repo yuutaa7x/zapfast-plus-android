@@ -28,10 +28,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import rocks.zapfast.android.R
+import androidx.compose.runtime.LaunchedEffect
 import rocks.zapfast.android.ui.accounts.AccountsScreen
 import rocks.zapfast.android.ui.accounts.AccountsViewModel
-import rocks.zapfast.android.ui.chats.ChatDetailPlaceholderScreen
+import rocks.zapfast.android.ui.chats.ChatDetailScreen
 import rocks.zapfast.android.ui.chats.ChatListScreen
+import rocks.zapfast.android.ui.chats.ChatsViewModel
 import rocks.zapfast.android.ui.settings.SettingsScreen
 
 private enum class AppTab(val labelRes: Int) {
@@ -44,14 +46,20 @@ private enum class AppTab(val labelRes: Int) {
 @Composable
 fun ZapFastApp(
     viewModel: AccountsViewModel,
+    chatsViewModel: ChatsViewModel,
     notificationPermissionGranted: Boolean,
     onRequestNotificationPermission: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
+    val chatsState by chatsViewModel.state.collectAsState()
     val activeAccount = state.accounts.firstOrNull { it.active }
+    LaunchedEffect(activeAccount?.id) {
+        chatsViewModel.setActiveAccount(activeAccount?.id)
+    }
     var tabName by rememberSaveable { mutableStateOf(AppTab.Chats.name) }
     val tab = AppTab.valueOf(tabName)
     var showChatDetail by rememberSaveable { mutableStateOf(false) }
+    val selectedChat = chatsState.chats.firstOrNull { it.id == chatsState.selectedChatId }
 
     BackHandler(enabled = showChatDetail || tab != AppTab.Chats) {
         if (showChatDetail) {
@@ -119,19 +127,32 @@ fun ZapFastApp(
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             if (showChatDetail) {
-                ChatDetailPlaceholderScreen(onBack = { showChatDetail = false })
+                ChatDetailScreen(
+                    chat = selectedChat,
+                    messages = chatsState.messages,
+                    onBack = { showChatDetail = false },
+                )
             } else {
                 when (tab) {
                     AppTab.Chats -> ChatListScreen(
-                        activeAccount = activeAccount,
-                        onOpenDetail = { showChatDetail = true },
+                        activeAccountName = activeAccount?.displayName,
+                        chats = chatsState.chats,
+                        loading = chatsState.loading,
+                        error = chatsState.error,
+                        onOpenChat = { chatId ->
+                            chatsViewModel.openChat(chatId)
+                            showChatDetail = true
+                        },
+                        onRefresh = chatsViewModel::refresh,
                     )
-                    AppTab.Accounts -> AccountsScreen(
+                    AppTab.Accounts ->                     AccountsScreen(
                         state = state,
                         onAdd = viewModel::addAccount,
                         onSelect = viewModel::selectAccount,
                         onRemove = viewModel::removeAccount,
                         onRefresh = viewModel::refresh,
+                        onConnect = viewModel::connectAccount,
+                        onDisconnect = viewModel::disconnectAccount,
                     )
                     AppTab.Settings -> SettingsScreen(
                         serviceStatus = state.serviceStatus,

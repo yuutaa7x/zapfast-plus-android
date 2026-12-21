@@ -12,9 +12,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import rocks.zapfast.android.ui.ZapFastApp
 import rocks.zapfast.android.ui.accounts.AccountsViewModel
+import rocks.zapfast.android.ui.chats.ChatsViewModel
 
 class MainActivity : ComponentActivity() {
     private val accountsViewModel: AccountsViewModel by viewModels()
+    private val chatsViewModel: ChatsViewModel by viewModels()
     private val notificationPermissionGranted = mutableStateOf(true)
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -35,6 +37,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 ZapFastApp(
                     viewModel = accountsViewModel,
+                    chatsViewModel = chatsViewModel,
                     notificationPermissionGranted = notificationPermissionGranted.value,
                     onRequestNotificationPermission = ::requestNotificationPermission,
                 )

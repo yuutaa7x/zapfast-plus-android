@@ -4,7 +4,9 @@ use std::fmt;
 use std::path::Path;
 use std::sync::Arc;
 
+use zapfast::archive::Archive;
 use zapfast::mobile::{account_registry, archive_smoke, session};
+use zapfast::model::{Chat, Content, Message};
 
 #[derive(Debug, uniffi::Error)]
 pub enum BridgeError {
@@ -90,6 +92,89 @@ impl From<account_registry::AccountRecord> for AccountSummary {
             last_used_at: record.last_used_at,
             session_state: record.session_state.into(),
             active: record.active,
+        }
+    }
+}
+
+/// Summary of one chat for Android lists.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ChatSummary {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub last_activity: i64,
+    pub unread: u32,
+    pub marked_unread: bool,
+    pub archived: bool,
+    pub pinned: bool,
+    pub last_message: Option<String>,
+    pub last_from_me: bool,
+}
+
+/// One message for Android detail screens.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MessageView {
+    pub id: String,
+    pub chat_id: String,
+    pub sender: String,
+    pub sender_name: Option<String>,
+    pub from_me: bool,
+    pub timestamp: i64,
+    pub text: String,
+    pub status: String,
+    pub edited: bool,
+}
+
+impl From<Chat> for ChatSummary {
+    fn from(chat: Chat) -> Self {
+        Self {
+            id: chat.id,
+            name: chat.name,
+            kind: format!("{:?}", chat.kind),
+            last_activity: chat.last_activity,
+            unread: chat.unread,
+            marked_unread: chat.marked_unread,
+            archived: chat.archived,
+            pinned: chat.pinned,
+            last_message: chat.last.as_ref().map(|last| last.summary.clone()),
+            last_from_me: chat.last.as_ref().map(|last| last.from_me).unwrap_or(false),
+        }
+    }
+}
+
+fn message_text(content: &Content) -> String {
+    match content {
+        Content::Text { text, .. } | Content::Interactive { text, .. } => text.clone(),
+        Content::Image { caption, .. } => caption.clone().unwrap_or_else(|| "[Image]".to_owned()),
+        Content::Video { caption, .. } => caption.clone().unwrap_or_else(|| "[Video]".to_owned()),
+        Content::Audio { .. } => "[Audio]".to_owned(),
+        Content::Document { file_name, caption, .. } => {
+            caption.clone().unwrap_or_else(|| file_name.clone())
+        }
+        Content::Sticker { .. } => "[Sticker]".to_owned(),
+        Content::StickerPack { name, .. } => name.clone(),
+        Content::Location { name, address, .. } => name
+            .clone()
+            .or_else(|| address.clone())
+            .unwrap_or_else(|| "[Location]".to_owned()),
+        Content::LiveLocation { .. } => "[Live location]".to_owned(),
+        Content::Contact { display_name, .. } => display_name.clone(),
+        _ => "[Message]".to_owned(),
+    }
+}
+
+impl From<Message> for MessageView {
+    fn from(message: Message) -> Self {
+        Self {
+            id: message.id,
+            chat_id: message.chat,
+            sender: message.sender,
+            sender_name: message.sender_name,
+            from_me: message.from_me,
+            timestamp: message.timestamp,
+            text: message_text(&message.content),
+            status: format!("{:?}", message.status),
+            edited: message.edited,
         }
     }
 }
@@ -197,11 +282,32 @@ pub fn account_remove(
     account_registry::remove(root, &registry_key, &account_id).map_err(registry_error)
 }
 
+/// Matrix of dark modules for a pairing QR code.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct QrCode {
+    pub modules: Vec<Vec<bool>>,
+}
+
+/// Pairing data exposed to Android.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct PairingView {
+    pub qr: Option<QrCode>,
+    pub pair_code: Option<String>,
+    pub pairing_phone: Option<String>,
+}
+
 /// What happened to one account session.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum SessionEventKind {
     LinkChanged,
     AccountRemoved,
+    Chats,
+    ChatUpdated,
+    Messages,
+    Incoming,
+    MessageUpdated,
+    ChatRemoved,
+    ChatCleared,
 }
 
 /// Session event delivered to Kotlin; always carries its account id.
@@ -210,6 +316,7 @@ pub struct SessionEvent {
     pub account_id: String,
     pub kind: SessionEventKind,
     pub state: Option<AccountSessionState>,
+    pub pairing: Option<PairingView>,
 }
 
 /// Command kinds that can be routed to one account session.
@@ -266,8 +373,20 @@ impl session::SessionListener for ListenerBridge {
             kind: match event.kind {
                 session::SessionEventKind::LinkChanged => SessionEventKind::LinkChanged,
                 session::SessionEventKind::AccountRemoved => SessionEventKind::AccountRemoved,
+                session::SessionEventKind::Chats => SessionEventKind::Chats,
+                session::SessionEventKind::ChatUpdated => SessionEventKind::ChatUpdated,
+                session::SessionEventKind::Messages => SessionEventKind::Messages,
+                session::SessionEventKind::Incoming => SessionEventKind::Incoming,
+                session::SessionEventKind::MessageUpdated => SessionEventKind::MessageUpdated,
+                session::SessionEventKind::ChatRemoved => SessionEventKind::ChatRemoved,
+                session::SessionEventKind::ChatCleared => SessionEventKind::ChatCleared,
             },
             state: event.state.map(AccountSessionState::from),
+            pairing: event.pairing.map(|pairing| PairingView {
+                qr: pairing.qr.map(|qr| QrCode { modules: qr.modules }),
+                pair_code: pairing.pair_code,
+                pairing_phone: pairing.pairing_phone,
+            }),
         });
     }
 }
@@ -341,8 +460,20 @@ impl SessionController {
                 kind: match event.kind {
                     session::SessionEventKind::LinkChanged => SessionEventKind::LinkChanged,
                     session::SessionEventKind::AccountRemoved => SessionEventKind::AccountRemoved,
+                    session::SessionEventKind::Chats => SessionEventKind::Chats,
+                    session::SessionEventKind::ChatUpdated => SessionEventKind::ChatUpdated,
+                    session::SessionEventKind::Messages => SessionEventKind::Messages,
+                    session::SessionEventKind::Incoming => SessionEventKind::Incoming,
+                    session::SessionEventKind::MessageUpdated => SessionEventKind::MessageUpdated,
+                    session::SessionEventKind::ChatRemoved => SessionEventKind::ChatRemoved,
+                    session::SessionEventKind::ChatCleared => SessionEventKind::ChatCleared,
                 },
                 state: event.state.map(AccountSessionState::from),
+                pairing: event.pairing.map(|pairing| PairingView {
+                    qr: pairing.qr.map(|qr| QrCode { modules: qr.modules }),
+                    pair_code: pairing.pair_code,
+                    pairing_phone: pairing.pairing_phone,
+                }),
             })
             .collect()
     }
@@ -351,4 +482,60 @@ impl SessionController {
     pub fn shutdown(&self) {
         self.inner.shutdown();
     }
+}
+
+/// Registers a 32-byte archive key in the mobile key store.
+#[uniffi::export]
+pub fn archive_key_register(path: String, key: Vec<u8>) -> Result<(), BridgeError> {
+    zapfast::mobile::archive_keys::register(Path::new(&path), &key).map_err(|error| {
+        BridgeError::Archive {
+            reason: format!("{error:#}"),
+        }
+    })
+}
+
+/// Returns the registered archive key for a path.
+#[uniffi::export]
+pub fn archive_key_for(path: String) -> Result<Vec<u8>, BridgeError> {
+    zapfast::mobile::archive_keys::key_for(Path::new(&path))
+        .map(|key| key.to_vec())
+        .map_err(|error| BridgeError::Archive {
+            reason: format!("{error:#}"),
+        })
+}
+
+/// Removes a registered archive key.
+#[uniffi::export]
+pub fn archive_key_remove(path: String) {
+    zapfast::mobile::archive_keys::remove(Path::new(&path));
+}
+
+/// Opens an encrypted archive and returns its chats.
+#[uniffi::export]
+pub fn archive_chats(path: String) -> Result<Vec<ChatSummary>, BridgeError> {
+    let archive = Archive::open(Path::new(&path)).map_err(|error| BridgeError::Archive {
+        reason: format!("{error:#}"),
+    })?;
+    let chats = archive.chats().map_err(|error| BridgeError::Archive {
+        reason: format!("{error}"),
+    })?;
+    Ok(chats.into_iter().map(ChatSummary::from).collect())
+}
+
+/// Opens an encrypted archive and returns recent messages for one chat.
+#[uniffi::export]
+pub fn archive_messages(
+    path: String,
+    chat_id: String,
+    limit: u32,
+) -> Result<Vec<MessageView>, BridgeError> {
+    let archive = Archive::open(Path::new(&path)).map_err(|error| BridgeError::Archive {
+        reason: format!("{error:#}"),
+    })?;
+    let messages = archive
+        .messages(&chat_id, None, limit as usize)
+        .map_err(|error| BridgeError::Archive {
+            reason: format!("{error}"),
+        })?;
+    Ok(messages.into_iter().map(MessageView::from).collect())
 }

@@ -25,9 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
 import rocks.zapfast.android.R
 import rocks.zapfast.android.rust.AccountSessionState
 import rocks.zapfast.android.rust.AccountSummary
+import rocks.zapfast.android.rust.PairingView
 
 @Composable
 fun AccountsScreen(
@@ -36,6 +40,8 @@ fun AccountsScreen(
     onSelect: (String) -> Unit,
     onRemove: (String) -> Unit,
     onRefresh: () -> Unit,
+    onConnect: (String) -> Unit,
+    onDisconnect: (String) -> Unit,
 ) {
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -91,8 +97,11 @@ fun AccountsScreen(
                 AccountCard(
                     account = account,
                     enabled = !state.busy,
+                    pairing = state.pairing[account.id],
                     onSelect = { onSelect(account.id) },
                     onDelete = { pendingDeleteId = account.id },
+                    onConnect = { onConnect(account.id) },
+                    onDisconnect = { onDisconnect(account.id) },
                 )
             }
         }
@@ -177,8 +186,11 @@ fun AccountsScreen(
 private fun AccountCard(
     account: AccountSummary,
     enabled: Boolean,
+    pairing: PairingView?,
     onSelect: () -> Unit,
     onDelete: () -> Unit,
+    onConnect: () -> Unit,
+    onDisconnect: () -> Unit,
 ) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -216,8 +228,39 @@ private fun AccountCard(
                         Text(text = stringResource(R.string.accounts_select))
                     }
                 }
+                when (account.sessionState) {
+                    AccountSessionState.UNPAIRED,
+                    AccountSessionState.PAIRING,
+                    AccountSessionState.FAILED,
+                    AccountSessionState.DISCONNECTED,
+                    AccountSessionState.LOGGED_OUT,
+                    -> TextButton(onClick = onConnect, enabled = enabled) {
+                        Text(text = stringResource(R.string.accounts_connect))
+                    }
+                    else -> TextButton(onClick = onDisconnect, enabled = enabled) {
+                        Text(text = stringResource(R.string.accounts_disconnect))
+                    }
+                }
                 TextButton(onClick = onDelete, enabled = enabled) {
                     Text(text = stringResource(R.string.accounts_delete))
+                }
+            }
+            pairing?.qr?.modules?.let { modules ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    modules.forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            row.forEach { dark ->
+                                androidx.compose.foundation.layout.Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .background(if (dark) Color.Black else Color.White),
+                                )
+                            }
+                        }
+                    }
+                    pairing.pairCode?.let { code ->
+                        Text(text = code, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }

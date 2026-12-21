@@ -22,6 +22,7 @@ data class ServiceStatus(
     val state: ServiceState = ServiceState.STOPPED,
     val accountCount: Int = 0,
     val connectedCount: Int = 0,
+    val unreadCount: Int = 0,
 ) {
     val isActive: Boolean
         get() = state == ServiceState.STARTING || state == ServiceState.RUNNING

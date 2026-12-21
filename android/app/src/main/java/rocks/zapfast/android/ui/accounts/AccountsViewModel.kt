@@ -12,7 +12,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rocks.zapfast.android.data.AccountRepository
 import rocks.zapfast.android.data.AppSession
+import rocks.zapfast.android.data.SessionRepository
 import rocks.zapfast.android.rust.AccountSummary
+import rocks.zapfast.android.rust.PairingView
+import rocks.zapfast.android.rust.SessionEvent
+import rocks.zapfast.android.rust.SessionEventKind
 import rocks.zapfast.android.service.ServiceController
 import rocks.zapfast.android.service.ServiceState
 import rocks.zapfast.android.service.ServiceStatus
@@ -23,6 +27,7 @@ data class AccountsUiState(
     val accounts: List<AccountSummary> = emptyList(),
     val error: String? = null,
     val serviceStatus: ServiceStatus = ServiceStatus(),
+    val pairing: Map<String, PairingView> = emptyMap(),
 )
 
 class AccountsViewModel(application: Application) : AndroidViewModel(application) {
@@ -30,6 +35,8 @@ class AccountsViewModel(application: Application) : AndroidViewModel(application
     private val repository = AccountRepository(application)
     private val _state = MutableStateFlow(AccountsUiState())
     val state: StateFlow<AccountsUiState> = _state.asStateFlow()
+    private var sessionRepository: SessionRepository? = null
+    private var eventJob: kotlinx.coroutines.Job? = null
 
     init {
         observeService()
@@ -61,6 +68,62 @@ class AccountsViewModel(application: Application) : AndroidViewModel(application
 
     fun removeAccount(accountId: String) {
         mutate { AppSession.removeAccount(app, accountId) }
+        _state.update { state -> state.copy(pairing = state.pairing.filterKeys { key -> key != accountId }) }
+    }
+
+    fun connectAccount(accountId: String) {
+        if (_state.value.busy) return
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, error = null) }
+            try {
+                val accounts = withContext(Dispatchers.IO) {
+                    val repo = AppSession.start(app)
+                    startEventCollection(repo)
+                    sessionRepository = repo
+                    repo.connect(accountId)
+                    repository.listAccounts()
+                }
+                _state.update { it.copy(loading = false, busy = false, accounts = accounts) }
+                startServiceIfStopped(accounts)
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(busy = false, error = error.safeMessage())
+                }
+            }
+        }
+    }
+
+    fun disconnectAccount(accountId: String) {
+        mutate {
+            try {
+                (sessionRepository ?: AppSession.start(app)).disconnect(accountId)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun startEventCollection(repo: SessionRepository) {
+        if (eventJob?.isActive == true) return
+        eventJob = viewModelScope.launch {
+            repo.events.collect { event -> handleSessionEvent(event) }
+        }
+    }
+
+    private suspend fun handleSessionEvent(event: SessionEvent) {
+        if (event.kind == SessionEventKind.ACCOUNT_REMOVED) {
+            _state.update { state ->
+                state.copy(pairing = state.pairing.filterKeys { key -> key != event.accountId })
+            }
+        }
+        val pairing = event.pairing
+        if (event.kind == SessionEventKind.LINK_CHANGED && pairing != null) {
+            _state.update { state ->
+                state.copy(pairing = state.pairing + (event.accountId to pairing))
+            }
+        }
+        if (!_state.value.busy) {
+            refreshAccounts(showLoading = false)
+        }
     }
 
     fun startService() {
@@ -78,10 +141,8 @@ class AccountsViewModel(application: Application) : AndroidViewModel(application
             }
         }
         viewModelScope.launch {
-            ServiceController.events.collect {
-                if (!_state.value.busy) {
-                    refreshAccounts(showLoading = false)
-                }
+            ServiceController.events.collect { event ->
+                handleSessionEvent(event)
             }
         }
     }

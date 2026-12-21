@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import rocks.zapfast.android.rust.SessionCommand
 import rocks.zapfast.android.rust.SessionController
 import rocks.zapfast.android.rust.SessionEvent
+import rocks.zapfast.android.rust.archiveKeyRegister
 import rocks.zapfast.android.rust.SessionEventListener
 import rocks.zapfast.android.security.KeystoreArchiveKeyStore
 
@@ -39,7 +40,9 @@ class SessionRepository(context: Context) : AutoCloseable {
 
     fun connect(accountId: String) {
         val archiveKey = keyStore.keyForAccount(accountId)
+        val archivePath = "${appRoot}/state/accounts/${accountId}/archive.db"
         try {
+            archiveKeyRegister(archivePath, archiveKey)
             controller.connect(accountId, archiveKey)
         } finally {
             archiveKey.fill(0)
