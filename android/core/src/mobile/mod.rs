@@ -1,5 +1,6 @@
 //! Mobile platform abstractions and shared DTOs.
 
+pub mod account_registry;
 pub mod archive_smoke;
 pub mod attachment;
 
